@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROSE:ON FESTA · 2026 포항여자중학교 장미축제</title>
+<meta name="description" content="우리 모두가 주인공이 되는 하루, 2026 포항여자중학교 장미축제 ROSE:ON FESTA">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#5a1029,#12030a 65%);color:#fff;
+       font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;overflow-x:hidden}
+  .petal{position:fixed;top:-30px;width:16px;height:12px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ff6b8a,#b3002d);opacity:.85;pointer-events:none;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  main{position:relative;max-width:520px;margin:0 auto;padding:56px 22px 48px}
+  .tag{color:#ffc2d1;font-size:15px;letter-spacing:1px}
+  .logo{font-family:"Arial Black",Impact,sans-serif;font-style:italic;font-weight:900;font-size:clamp(46px,13vw,72px);line-height:1.05;margin:14px 0 6px;transform:skewX(-10deg);
+        background:linear-gradient(#ffe3ea,#f4a6b8 55%,#c96a83);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,80,130,.6))}
+  .festa{font-family:"Arial Black",Impact,sans-serif;font-style:italic;letter-spacing:6px;color:#f4a6b8;font-size:20px}
+  .school{margin-top:14px;font-size:17px;font-weight:bold;color:#ffd6df}
+  .card{margin:30px 0 0;padding:22px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,180,200,.25);text-align:left}
+  .date{font-size:28px;font-weight:bold;text-align:center;margin-bottom:14px}
+  .date small{font-size:16px;color:#ffc2d1;margin-left:6px}
+  .row{display:flex;justify-content:space-between;padding:10px 4px;border-top:1px solid rgba(255,255,255,.1);font-size:17px}
+  .row b{color:#ffd76a}
+  .on{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .on div{padding:14px 8px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:#f3cfd8;text-align:center}
+  .on b{display:block;font-family:"Arial Black",Impact,sans-serif;font-style:italic;font-size:19px;color:#ff7a9a;margin-bottom:4px}
+  .btn{display:block;margin:30px 0 8px;padding:18px;border-radius:40px;font-size:19px;font-weight:bold;color:#3a0010;text-decoration:none;
+       background:linear-gradient(90deg,#ffd6df,#ff8fab);box-shadow:0 0 30px rgba(255,90,140,.55)}
+  .btn:active{transform:scale(.97)}
+  .hint{color:#d9a9b6;font-size:13px;line-height:1.6}
+  footer{margin-top:36px;color:#9d6b78;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">우리 모두가 주인공이 되는 하루</div>
+  <div class="logo">ROSE:ON</div>
+  <div class="festa">FESTA</div>
+  <div class="school">2026 포항여자중학교 장미축제</div>
+
+  <div class="card">
+    <div class="date">2026. 12. 30.<small>WED</small></div>
+    <div class="row"><span>오전 09:00 ~ 12:00</span><b>체험</b></div>
+    <div class="row"><span>오후 13:00 ~ 15:55</span><b>공연</b></div>
+    <div class="row"><span>장소</span><b>포항여자중학교</b></div>
+  </div>
+
+  <div class="on">
+    <div><b>AI:ON</b>미래를 만나는 AI 체험</div>
+    <div><b>액션:ON</b>레이저태그 7:7 서바이벌</div>
+    <div><b>포토:ON</b>친구와 남기는 인생세컷</div>
+    <div><b>스테이지:ON</b>함께 만드는 인터랙티브 공연</div>
+  </div>
+
+  <a class="btn" href="roseon.html">🌹 공연 함께하기</a>
+  <div class="hint">공연 중 무대 화면에 QR이 뜨면 참여할 수 있어요.<br>미리 들어와 화면을 켜 두면 순서가 왔을 때 저절로 바뀌어요.</div>
+
+  <footer>© 2026 Pohang Girls' Middle School · ROSE:ON FESTA</footer>
+</main>
+<script>
+  for(let i=0;i<14;i++){ const p=document.createElement('div'); p.className='petal';
+    p.style.left=Math.random()*100+'vw'; p.style.animationDuration=(7+Math.random()*7)+'s'; p.style.animationDelay=(-Math.random()*14)+'s';
+    p.style.transform='scale('+(.6+Math.random()*.8)+')'; document.body.appendChild(p); }
+</script>
+</body>
+</html>
