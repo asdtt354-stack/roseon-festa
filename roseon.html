@@ -38,6 +38,7 @@
 <div id="v-wait" class="view on">
   <div class="rose">🌹</div>
   <h2>무대를 함께 즐겨요</h2>
+  <p id="nowbox" style="display:none;margin:14px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,.07)"><span style="color:#ffd76a;font-size:13px">지금 무대</span><br><b id="nowtxt" style="font-size:19px;color:#fff"></b></p>
   <p>참여할 순서가 오면<br>이 화면이 저절로 바뀌어요.<br>화면을 켜 둔 채 기다려 주세요!</p>
 </div>
 
@@ -59,6 +60,12 @@
   <div class="rose">🌟</div>
   <h2>황금별 완성!</h2>
   <p>함께 별을 보내 줘서 고마워요.<br>노래를 끝까지 즐겨 주세요.</p>
+</div>
+
+<div id="v-end" class="view">
+  <div class="rose">🌹</div>
+  <h2>함께해 줘서 고마워요!</h2>
+  <p>우리 모두가 주인공이었던 하루,<br>ROSE:ON FESTA를 기억해 주세요.</p>
 </div>
 
 <div class="err" id="err"></div>
@@ -120,7 +127,8 @@ try{
   db.collection('roseon_state').doc('live').onSnapshot(s=>{
     const v=s.data()||{}; const sc=v.scene||'wait';
     if(sc==='summer') renderWords(v.words);
-    show(['wait','summer','star','stardone'].includes(sc)?sc:'wait');
+    $('nowbox').style.display=v.now?'block':'none'; $('nowtxt').textContent=v.now||'';
+    show(['wait','summer','star','stardone','end'].includes(sc)?sc:'wait');
   },e=>{ $('err').textContent='연결 오류: '+e.message; });
 }catch(e){ $('err').textContent=e.message; }
 </script>

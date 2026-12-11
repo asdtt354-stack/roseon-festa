@@ -66,7 +66,9 @@
         </ol>
         <h3>② 기본 키</h3>
         <table>
-          <tr><td><k>0</k>~<k>5</k></td><td>장면 바로 가기</td></tr>
+          <tr><td><k>0</k>~<k>7</k></td><td>장면 바로 가기 (6 엔딩 · 7 순서 화면)</td></tr>
+          <tr><td><k>7</k> <k>P</k></td><td>공연 순서 화면 (→ ← 순서 넘기기)</td></tr>
+          <tr><td><k>Enter</k></td><td>순서 화면에서 영상 무대 시작</td></tr>
           <tr><td><k>→</k></td><td>다음 단계 (곡 안에서 넘기기)</td></tr>
           <tr><td><k>←</k></td><td>이전 단계 (실수했을 때)</td></tr>
           <tr><td><k>B</k></td><td>암전 / 다시 밝게</td></tr>
@@ -88,12 +90,12 @@
         <table class="cue">
           <tr><th>시작 전</th><td><k>0</k> 대기 화면 · <k>Q</k> 큰 QR로 접속 안내</td></tr>
           <tr><th>오프닝<br>오케스트라</th><td><k>1</k> 고장난 시계<br>곡이 끝나면 <k>→</k> 시계가 깨지며 <b>썸머</b> (QR 자동 표시)<br>곡 흐름에 맞춰 <k>→</k> 해바라기 · <k>→</k> 노을</td></tr>
-          <tr><th>사이 무대</th><td><k>0</k> 대기 화면 또는 <k>B</k> 암전</td></tr>
+          <tr><th>영상 없는 무대</th><td><k>7</k> 순서 화면 → 팀이 바뀔 때마다 <k>→</k><br>영상 무대 차례가 되면 <k>Enter</k> → 그 장면 시작<br>영상 무대가 끝나면 <k>7</k> → 다음 순서로 저절로 이어짐</td></tr>
           <tr><th>1부 해금</th><td><k>2</k> 수묵 붓선 (소리 따라 그려짐)<br>연주가 끝나면 <k>→</k> 붉은 실 · 「인연」</td></tr>
           <tr><th>2부 오프닝<br>합창</th><td><k>3</k> 별 모으기 (QR 자동 표시)<br>클라이맥스에서 <k>→</k> <b>황금별</b></td></tr>
           <tr><th>2부 피페<br>등대지기</th><td><k>4</k> 등대 불빛<br>독주 시작에 <k>→</k> <b>${CONFIG_SOLO1}</b> · 다음 독주에 <k>→</k> <b>${CONFIG_SOLO2}</b><br>합주로 돌아오면 <k>→</k> 마무리</td></tr>
           <tr><th>3부 오프닝<br>난타</th><td><k>5</k> 북 칠 때마다 빛 폭발<br>연주가 끝나면 <k>→</k> <b>함성 게이지</b> (사회자가 함성 유도)</td></tr>
-          <tr><th>끝</th><td><k>0</k> 대기 화면 또는 <k>B</k> 암전</td></tr>
+          <tr><th>엔딩</th><td><k>6</k> 엔딩 크레딧 (박수가 크면 꽃잎이 터져요)<br>크레딧이 끝나면 저절로 <b>THANK YOU</b> · 바로 넘기려면 <k>→</k></td></tr>
         </table>
         <p class="tip">💡 <k>→</k>는 그 곡의 마지막 단계에서 더 눌러도 다음 무대로 넘어가지 않아요. 다음 무대는 항상 숫자키로!</p>
       </div>
@@ -2899,6 +2901,149 @@ const S5 = { name:"난타 · KOP팝", steps:["난타 비트","함성 게이지"]
     this.fw=this.fw.filter(p=>p.l>0);
   }
 };
+/* ================= 장면 6 · 엔딩 ================= */
+// ✏️ 공연 순서 (순서 화면과 엔딩 크레딧이 모두 이 목록을 써요)
+//   scene: 영상 장면 번호가 있는 순서는 순서 화면에서 Enter를 누르면 그 장면으로 넘어가요
+const PROGRAM = [
+  {part:"오프닝", team:"연극", songs:"생일잔치"},
+  {part:"오프닝", team:"오케스트라", songs:"고장난 시계, 썸머", scene:1},
+  {part:"1부", team:"1학년 6반", songs:"오늘부터 우리는, 텔미"},
+  {part:"1부", team:"1학년 3반", songs:"예스오예스, Ode to love, Steady"},
+  {part:"1부", team:"1학년 2반", songs:"키싱유, 치얼업"},
+  {part:"1부", team:"1학년 5반", songs:"왓이즈러브, PIVA, 하늘 땅 별땅, 오엠쥐"},
+  {part:"1부", team:"해금동아리", songs:"인연", scene:2},
+  {part:"1부", team:"1학년 1반", songs:"머스트해브 러브, 풍선, 예스터데이"},
+  {part:"1부", team:"1학년 8반", songs:"바나나차차"},
+  {part:"1부", team:"1학년 7반", songs:"붐바스틱"},
+  {part:"1부", team:"1학년 4반", songs:"Gee"},
+  {part:"1부", team:"도움반 댄스", songs:"파이팅 해야지 리믹스"},
+  {part:"2부", team:"합창동아리", songs:"황금별", scene:3},
+  {part:"2부", team:"2학년 3반", songs:"하트쉐이커"},
+  {part:"2부", team:"2학년 8반", songs:"나야나"},
+  {part:"2부", team:"2학년 5반", songs:"머스트해브 러브, 시그널"},
+  {part:"2부", team:"2학년 1반", songs:"더보이즈 화이트"},
+  {part:"2부", team:"1학년 전체 피페 연주", songs:"등대지기", scene:4},
+  {part:"2부", team:"2학년 4반", songs:"트와이스"},
+  {part:"2부", team:"2학년 2반", songs:"요거트쉐이크, 허그"},
+  {part:"2부", team:"2학년 6반", songs:"풍선"},
+  {part:"2부", team:"2학년 7반", songs:"상상더하기, 프리티걸"},
+  {part:"3부", team:"난타동아리", songs:"KOP팝", scene:5},
+  {part:"3부", team:"3학년 3반", songs:"아츄, 샤워, 카탈레나"},
+  {part:"3부", team:"3학년 4반", songs:"강남스타일, 수중발레, NO Doubt"},
+  {part:"3부", team:"3학년 7반", songs:"레몬탱, 치얼업"},
+  {part:"3부", team:"3학년 9반", songs:"따르릉, 한잔해, 내 얘길 들어봐, 누난 너무 예뻐, 하트쉐이커"},
+  {part:"3부", team:"3학년 1반", songs:"사랑스러워, 뉴페이스, 어이, 캔디"},
+  {part:"3부", team:"3학년 댄스", songs:"터치마바레, 레드레드, 마지막처럼"},
+  {part:"3부", team:"3학년 6반", songs:"소원을 말해봐, 왓이즈러브, 아사이"},
+  {part:"3부", team:"3학년 5반", songs:"싸인, 헐, 프리티걸, 좋습니다"},
+  {part:"3부", team:"3학년 8반", songs:"Gee, love119, 꿈빛 파티시엘"},
+  {part:"3부", team:"3학년 2반", songs:"낙낙, 써니"},
+  {part:"3부", team:"특별 출연", songs:""}
+];
+const CREDITS = (()=>{ const out=[]; let last="";
+  for(const p of PROGRAM){ if(p.part!==last){ out.push("#"+p.part); last=p.part; } out.push(p.songs? p.team+" · "+p.songs : p.team); }
+  out.push("#함께 만든 사람들","포항여자중학교 학생 모두","선생님들 · 학부모님 · 그리고 객석의 여러분"); return out; })();
+
+/* ================= 장면 7 · 공연 순서 화면 ================= */
+const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, sw:1, glow:0,
+  enter(){ this.sw=0; S0.enter(); },
+  next(){ if(this.idx<PROGRAM.length-1){ this.prevIdx=this.idx; this.idx++; this.sw=0; } },
+  prev(){ if(this.idx>0){ this.prevIdx=this.idx; this.idx--; this.sw=0; } },
+  partInfo(i){ const p=PROGRAM[i].part; const list=PROGRAM.map((x,k)=>k).filter(k=>PROGRAM[k].part===p); return {n:list.indexOf(i)+1,total:list.length}; },
+  draw(t,dt){
+    const e=A.env; this.sw=Math.min(1,this.sw+dt*1.6); const a=ease(this.sw);
+    drawCover(IMG.curtain,1.02); shade(.5,'25,0,10');
+    // 꽃잎
+    if(S0.petals.length<60 && Math.random()<dt*(2+e*12)) S0.petals.push(S0.mk(false));
+    for(const p of S0.petals){ p.y+=p.vy*dt; p.x+=p.vx*dt+Math.sin(t+p.f)*20*dt; p.a+=p.va*dt; S0.petal(p,t); }
+    S0.petals=S0.petals.filter(p=>p.y<H+40);
+    const cur=PROGRAM[this.idx], nx=PROGRAM[this.idx+1], pi=this.partInfo(this.idx);
+    // 무대 조명
+    const g=ctx.createRadialGradient(W/2,H*.5,0,W/2,H*.5,H*.75); g.addColorStop(0,`rgba(255,150,180,${.18+e*.25})`); g.addColorStop(1,'rgba(255,150,180,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.textAlign='center'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=12;
+    // 위: ROSE:ON + 부
+    ctx.font=`900 italic ${Math.round(H*.035)}px "Arial Black","Impact",sans-serif`; ctx.fillStyle='#f4a6b8'; ctx.fillText('ROSE:ON FESTA',W/2,H*.1);
+    ctx.globalAlpha=a;
+    ctx.font=`bold ${Math.round(H*.045)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#ffd76a';
+    ctx.fillText(`${cur.part}  ·  ${pi.n} / ${pi.total}`,W/2,H*.25);
+    ctx.font=`${Math.round(H*.028)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.8)'; ctx.fillText('지금 무대',W/2,H*.34);
+    // 가운데: 팀 + 곡 (아래에서 살짝 올라오기)
+    const dy=(1-a)*H*.04;
+    ctx.font=`bold ${Math.round(H*.11)}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`; ctx.fillStyle='#fff';
+    ctx.shadowColor='rgba(255,80,130,.9)'; ctx.shadowBlur=30+e*30;
+    ctx.fillText(cur.team,W/2,H*.48+dy);
+    if(cur.songs){ ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=12;
+      let fs=H*.05; ctx.font=`${Math.round(fs)}px "Malgun Gothic",sans-serif`;
+      const s='♪ '+cur.songs.split(', ').join('  ·  ');
+      while(ctx.measureText(s).width>W*.88 && fs>H*.025){ fs*=.92; ctx.font=`${Math.round(fs)}px "Malgun Gothic",sans-serif`; }
+      ctx.fillStyle='#ffd6df'; ctx.fillText(s,W/2,H*.6+dy); }
+    ctx.globalAlpha=1;
+    // 아래: 다음 순서
+    if(nx){ ctx.shadowBlur=8; ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.75)';
+      let s=`다음 순서  ▸  ${nx.team}${nx.songs?'  ·  '+nx.songs.split(', ')[0]+(nx.songs.includes(',')?' 외':''):''}`;
+      if(nx.part!==cur.part) s=`다음은 ${nx.part}  ▸  ${nx.team}`;
+      ctx.fillText(s,W/2,H*.82); }
+    // 진행 점
+    const n=PROGRAM.length, w=Math.min(W*.8,n*22), x0=(W-w)/2;
+    for(let i=0;i<n;i++){ const x=x0+w*(i+.5)/n, y=H*.9;
+      ctx.shadowBlur=0; ctx.beginPath(); ctx.arc(x,y,i===this.idx?6:3.2,0,Math.PI*2);
+      ctx.fillStyle = i===this.idx ? '#ffd76a' : i<this.idx ? 'rgba(244,166,184,.85)' : 'rgba(255,255,255,.25)'; ctx.fill();
+      if(PROGRAM[i].scene){ ctx.strokeStyle='rgba(255,215,106,.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke(); } }
+    ctx.restore();
+  }
+};
+
+const S6 = { name:"엔딩", steps:["엔딩 크레딧","감사 인사"], step:0, y:0, cardT:0, burst:[],
+  enter(){ this.step=0; this.y=H*1.02; this.cardT=0; this.burst=[]; S0.enter(); },
+  next(){ if(this.step===0){ this.step=1; this.cardT=0; } },
+  prev(){ if(this.step===1){ this.step=0; this.y=H*1.02; } },
+  draw(t,dt){
+    const e=A.env;
+    drawCover(IMG.curtain,1.03); shade(.55,'30,0,12');
+    // 꽃잎 (박수·함성이 크면 더 많이)
+    if(S0.petals.length<140 && Math.random()<dt*(5+e*25)) S0.petals.push(S0.mk(false));
+    for(const p of S0.petals){ p.y+=p.vy*dt*(1+e*.8); p.x+=p.vx*dt+Math.sin(t+p.f)*20*dt; p.a+=p.va*dt; S0.petal(p,t); }
+    S0.petals=S0.petals.filter(p=>p.y<H+40);
+    if(A.hit && this.burst.length<400){ const x=rand(.1,.9)*W,y=rand(.2,.7)*H; for(let i=0;i<14;i++){ const a=rand(0,Math.PI*2),v=rand(80,300); this.burst.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1}); } }
+    for(const b of this.burst){ b.x+=b.vx*dt; b.y+=b.vy*dt; b.vy+=120*dt; b.l-=dt*.9; glowDot(b.x,b.y,9,'255,120,160',b.l*.9); }
+    this.burst=this.burst.filter(b=>b.l>0);
+    if(this.step===0){
+      // 크레딧
+      const lh=H*.062; this.y-=dt*H*.055;
+      ctx.save(); ctx.textAlign='center'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=10;
+      let y=this.y;
+      ctx.font=`900 italic ${Math.round(H*.09)}px "Arial Black","Impact",sans-serif`; ctx.fillStyle='#f4a6b8';
+      ctx.fillText('ROSE:ON FESTA',W/2,y); y+=lh*1.2;
+      ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#ffd6df'; ctx.fillText('2026 포항여자중학교 장미축제',W/2,y); y+=lh*1.8;
+      for(const line of CREDITS){
+        if(line.startsWith('#')){ y+=lh*.6; ctx.font=`bold ${Math.round(H*.04)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#ffd76a'; ctx.fillText(line.slice(1),W/2,y); y+=lh*1.1; }
+        else { ctx.font=`${Math.round(H*.032)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#fff'; ctx.fillText(line,W/2,y); y+=lh; }
+      }
+      ctx.restore();
+      // 위·아래 어둡게
+      let g=ctx.createLinearGradient(0,0,0,H*.18); g.addColorStop(0,'rgba(15,0,6,.95)'); g.addColorStop(1,'rgba(15,0,6,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H*.18);
+      g=ctx.createLinearGradient(0,H*.85,0,H); g.addColorStop(0,'rgba(15,0,6,0)'); g.addColorStop(1,'rgba(15,0,6,.9)'); ctx.fillStyle=g; ctx.fillRect(0,H*.85,W,H*.15);
+      if(y<H*.1){ this.step=1; this.cardT=0; }   // 크레딧이 끝나면 저절로 감사 인사
+      return;
+    }
+    // 감사 인사
+    this.cardT+=dt; const a=clamp(this.cardT/1.5);
+    const gl=ctx.createRadialGradient(W/2,H*.45,0,W/2,H*.45,H*.7); gl.addColorStop(0,`rgba(255,110,150,${.3*a+e*.2})`); gl.addColorStop(1,'rgba(255,110,150,0)');
+    ctx.fillStyle=gl; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center';
+    ctx.translate(W/2,H*.42); ctx.transform(1,0,-.18,1,0,0);
+    const lg=ctx.createLinearGradient(0,-H*.12,0,H*.02); lg.addColorStop(0,'#fff0f4'); lg.addColorStop(.55,'#f4a6b8'); lg.addColorStop(1,'#c96a83');
+    ctx.fillStyle=lg; ctx.shadowColor='rgba(255,80,130,.95)'; ctx.shadowBlur=40+20*Math.sin(t*1.5)+e*40;
+    ctx.font=`900 italic ${Math.round(H*.16)}px "Arial Black","Impact",sans-serif`; ctx.fillText('THANK YOU',0,0);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha=clamp((this.cardT-1)/1.5); ctx.textAlign='center'; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=10;
+    ctx.font=`bold ${Math.round(H*.045)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#ffe3ea'; ctx.fillText('우리 모두가 주인공이었던 하루',W/2,H*.56);
+    ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.85)'; ctx.fillText('2026 ROSE:ON FESTA · 포항여자중학교',W/2,H*.63);
+    ctx.restore();
+  }
+};
+
 function hsl2rgb(h){ h=(h%360)/60; const x=1-Math.abs(h%2-1); const m=[[1,x,0],[x,1,0],[0,1,x],[0,x,1],[x,0,1],[1,0,x]][Math.floor(h)%6]; return m.map(v=>Math.round(80+v*175)).join(','); }
 
 /* ================= 객석 QR 참여 ================= */
@@ -2920,14 +3065,17 @@ function onStars(n){ n=Math.min(30,Math.max(0,n|0)); P.stars+=n; if(cur===3 && S
 function audienceState(){
   if(cur===1 && S1.step>=1) return 'summer';
   if(cur===3) return S3.step===0 ? 'star' : 'stardone';
+  if(cur===6) return 'end';
   return 'wait';
 }
 function syncState(dt){
   const st=audienceState();
-  if(st!==P.state){
-    P.state=st;
-    if(P.db) P.stateRef.set({scene:st, words:CONFIG.words}).catch(e=>{ P.err="상태 저장 실패: "+e.message; });
-    if(st==='summer'||st==='star') P.qrAutoT=25;   // 참여 순서가 되면 QR을 25초 자동 표시
+  let nowItem=null; if(cur===7) nowItem=PROGRAM[S7.idx]; else if(cur>=1&&cur<=5) nowItem=PROGRAM.find(p=>p.scene===cur);
+  const now=nowItem? nowItem.team+(nowItem.songs?' · '+nowItem.songs:'') : '';
+  if(st+'|'+now!==P.stateKey){
+    const changed=st!==P.state; P.state=st; P.stateKey=st+'|'+now;
+    if(P.db) P.stateRef.set({scene:st, words:CONFIG.words, now}).catch(e=>{ P.err="상태 저장 실패: "+e.message; });
+    if(changed && (st==='summer'||st==='star')) P.qrAutoT=25;   // 참여 순서가 되면 QR을 25초 자동 표시
   }
   if(P.qrAutoT>0) P.qrAutoT-=dt;
   if(P.sim && Math.random()<dt*4){ if(st==='summer') onWord(Math.floor(rand(0,CONFIG.words.length))); else if(st==='star') onStars(1+Math.floor(rand(0,4))); }
@@ -2949,15 +3097,19 @@ function drawQR(){
 }
 
 /* ================= 진행 ================= */
-const SCENES=[S0,S1,S2,S3,S4,S5];
+const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7];
 let cur=0, black=0, blackTarget=0, enterFade=1, started=false, hudOn=true, last=performance.now(), T=0;
-function go(i){ cur=i; SCENES[i].enter(); enterFade=1; }
+function go(i){
+  if(i===7 && cur>=1 && cur<=5){ const k=PROGRAM.findIndex(p=>p.scene===cur); if(k>=0 && S7.idx<=k) S7.idx=Math.min(PROGRAM.length-1,k+1); }
+  cur=i; SCENES[i].enter(); enterFade=1; }
 function curStep(){ const s=SCENES[cur]; return s.step||0; }
 
 window.addEventListener('keydown',ev=>{
   if(!started) return;
   const k=ev.key;
-  if(k>='0'&&k<='5'){ go(+k); }
+  if(k>='0'&&k<='7'){ go(+k); }
+  else if(k==='p'||k==='P'){ go(7); }
+  else if(k==='Enter' && cur===7){ const sc=PROGRAM[S7.idx].scene; if(sc) go(sc); }
   else if(k==='ArrowRight'||k==='PageDown'){ SCENES[cur].next&&SCENES[cur].next(); }
   else if(k==='ArrowLeft'||k==='PageUp'){ SCENES[cur].prev&&SCENES[cur].prev(); }
   else if(k==='b'||k==='B'||k==='.'){ blackTarget=blackTarget?0:1; }
@@ -2988,17 +3140,17 @@ function drawHUD(){
   if(!hudOn) return;
   const s=SCENES[cur]; const st=s.steps;
   hud.innerHTML=`<b>장면 ${cur} · ${s.name}</b><br>단계 ${curStep()+1}/${st.length} : ${st[curStep()]}`+
-   (curStep()<st.length-1?`<br>→ 다음: ${st[curStep()+1]}`:`<br><span style="color:#999">마지막 단계 (다음 무대는 숫자키)</span>`)+
+   (cur===7?`<br>지금: <b>${PROGRAM[S7.idx].team}</b> (${S7.idx+1}/${PROGRAM.length})`+(PROGRAM[S7.idx].scene?`<br><span style="color:#86efac">▶ 영상 무대 — Enter로 ${PROGRAM[S7.idx].scene}번 장면 시작</span>`:'<br>→ 다음 순서 · ← 이전 순서'):(curStep()<st.length-1?`<br>→ 다음: ${st[curStep()+1]}`:`<br><span style="color:#999">마지막 단계 · 끝나면 <b>7</b> 순서 화면</span>`))+
    `<div style="margin-top:8px">소리 ${A.demo?'<span class="warn">연습 모드</span>':(A.ok?'마이크 연결됨':'<span class="warn">마이크 없음</span>')} · 감도 ${A.gain.toFixed(1)}</div>`+
    `<div class="bar"><i style="width:${Math.round(A.env*100)}%"></i></div>`+
    (A.err?`<div class="warn">${A.err}</div>`:'')+
    (promoErr?`<div class="warn">${promoErr}</div>`:'')+
    `<div style="margin-top:4px">객석 참여 ${P.db?(P.online?'<span style="color:#86efac">연결됨</span>':'<span class="warn">연결 끊김</span>'):'<span style="color:#999">꺼짐</span>'}`+
-   ` · 휴대폰 화면: <b>${({wait:'대기',summer:'단어 고르기',star:'별 보내기',stardone:'황금별 완성'})[P.state]||'-'}</b><br>받은 단어 ${P.words} · 받은 별 ${P.stars}${P.sim?' · <span style="color:#f9a8d4">가상 관객 테스트 중</span>':''}</div>`+
+   ` · 휴대폰 화면: <b>${({wait:'대기',summer:'단어 고르기',star:'별 보내기',stardone:'황금별 완성',end:'감사 인사'})[P.state]||'-'}</b><br>받은 단어 ${P.words} · 받은 별 ${P.stars}${P.sim?' · <span style="color:#f9a8d4">가상 관객 테스트 중</span>':''}</div>`+
    (P.err?`<div class="warn">${P.err}</div>`:'')+
    (promo.style.display!=='none'?'<div style="color:#f9a8d4">▶ 홍보영상 재생 중 (V로 닫기)</div>':'')+
    (black>.5?'<div class="warn">● 암전 중 (B로 해제)</div>':'')+
-   `<div class="keys">0 대기 · 1 오케 · 2 해금 · 3 합창 · 4 등대지기 · 5 난타<br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
+   `<div class="keys">0 대기 · 1 오케 · 2 해금 · 3 합창 · 4 등대지기 · 5 난타 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
 }
 
 function loop(now){
