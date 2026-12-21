@@ -2424,7 +2424,8 @@ const CONFIG = {
 
   // ── 객석 QR 참여 ──
   joinUrl: "https://roseon-festa.vercel.app/roseon.html",                          // 휴대폰 참여 페이지 주소 (예: https://아이디.github.io/저장소/roseon.html)
-  words: ["여름바다","수박","방학","매미","소나기","아이스크림","불꽃놀이","친구","해바라기","별밤"], // 썸머 때 고를 단어
+  words: ["여름바다","수박","방학","매미","소나기","아이스크림","불꽃놀이","친구","해바라기","별밤",
+          "최고의 무대!","너무 멋져요","끝까지 화이팅!","포항여중 사랑해","오늘 주인공은 너!","박수 짝짝짝"], // 썸머 때 고를 단어 + 응원글
   firebase: {                           // Firebase 콘솔 > 프로젝트 설정 > 내 앱 > 웹 앱 설정값(firebaseConfig)을 붙여 넣기
     apiKey: "AIzaSyCDVwgdyUj9ufikhdxa4ZY3QFF5ClB9NrA",
     authDomain: "pohang-empathy.firebaseapp.com",
@@ -2745,7 +2746,7 @@ const S2 = { name:"해금 · 인연", steps:["수묵 붓선","붉은 실 · 마�
 /* ================= 장면 3 · 합창 「황금별」 ================= */
 const S3 = { name:"합창 · 황금별", steps:["별 모으기","황금별"], step:0, stars:[], gT:0, shoot:[],
   enter(){ this.step=0; this.stars=[]; this.shoot=[]; this.gT=0; setCaption("황금별","합창동아리","serif"); },
-  addStar(aud){ if(this.stars.length<900) this.stars.push({x:rand(.02,.98)*W,y:rand(.03,.8)*H,r:aud?rand(2,3.6):rand(1,3.2),p:rand(0,6),b:aud?1:0,flash:aud?1:0,tx:0,ty:0}); },
+  addStar(aud){ if(this.stars.length<900) this.stars.push({x:rand(.02,.98)*W,y:rand(.03,.8)*H,r:aud?rand(2,3.6):rand(1,3.2),p:rand(0,6),sp:rand(1.5,5),b:aud?1:0,flash:aud?1:0,tx:0,ty:0}); },
   next(){ if(this.step===0){ this.step=1; this.gT=0; while(this.stars.length<350) this.addStar(); this.assign(); } },
   prev(){ if(this.step===1){ this.step=0; } },
   starPts(cx,cy,R){ const pts=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5; const r=i%2?R*.42:R; pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return pts; },
@@ -2770,9 +2771,14 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기","황금별"], st
     for(const s of this.stars){
       s.b=Math.min(1,s.b+dt*.8);
       let x=s.x,y=s.y; if(this.step===1){ x=lerp(s.sx,s.tx,gp); y=lerp(s.sy,s.ty,gp); }
-      const tw=.55+.45*Math.sin(t*3+s.p);
+      const tw0=.5+.5*Math.sin(t*(s.sp||3)+s.p), tw=.25+.75*tw0*tw0;   // 더 크게 깜빡임
       const col = gp>0 ? `255,${Math.round(lerp(245,205,gp))},${Math.round(lerp(255,90,gp))}` : '235,240,255';
-      glowDot(x,y,s.r*(3+e*4+gp*2),col,s.b*tw*(.5+e*.6+gp*.4));
+      glowDot(x,y,s.r*(3.6+e*4.5+gp*2),col,Math.min(1,s.b*tw*(.65+e*.6+gp*.4)));
+      if((s.r>2.3||s.flash>0) && tw0>.7){                                  // 십자 빛줄기(반짝!)
+        const k=(tw0-.7)/.3, L=s.r*(7+e*8)*k*(1+s.flash);
+        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1,s.b*k*.9);
+        ctx.strokeStyle=`rgba(${col},1)`; ctx.lineWidth=1.2; ctx.beginPath();
+        ctx.moveTo(x-L,y); ctx.lineTo(x+L,y); ctx.moveTo(x,y-L); ctx.lineTo(x,y+L); ctx.stroke(); ctx.restore(); }
       if(s.flash>0){ glowDot(x,y,s.r*16*s.flash,'255,225,150',s.flash*.8); s.flash-=dt*.9; }
     }
     for(const s of this.shoot){ s.l-=dt*1.4; s.x+=dt*900; s.y+=dt*350;
