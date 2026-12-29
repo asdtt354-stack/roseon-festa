@@ -3307,7 +3307,7 @@ function mkHeart(c1,c2){ const S=160,c=document.createElement('canvas'); c.width
 
 const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, sw:1, glow:0,
   fw:makeFloat(), fx:{2:{items:[],done:false},1:{items:[],done:false}}, fin:0, finT:0, spr:null,
-  enter(){ this.sw=0; this.fin=0; S0.enter(); },
+  enter(){ this.sw=0; this.fin=0; caption.t=99; S0.enter(); },   // 앞 장면의 곡 제목 자막은 지움
   // 2학년: 루비꽃 · 1학년: 하트 (학생이 누른 만큼 생김, 같은 학년 공연 동안 계속 쌓임)
   addFx(G,n,flash){ const F=this.fx[G];
     for(let k=0;k<n;k++){
@@ -3323,7 +3323,7 @@ const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, 
       else { const a=i/n*Math.PI*2, k=i%5<3?1:Math.sqrt(rand(0,1)), sc=H*.0135*k;
         o.gx=cx+16*Math.pow(Math.sin(a),3)*sc; o.gy=cy-H*.03-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*sc; } });
     this.fin=G; this.finT=0; },
-  endFin(){ const F=this.fx[this.fin]; if(this.fin===2) F.items=F.items.filter(o=>!o.g); F.items.forEach(o=>{ if(o.g){ o.x=o.gx; o.y=o.gy; o.ty=o.gy; o.dim=true; delete o.g; } }); F.done=true; this.fin=0; },
+  endFin(){ const F=this.fx[this.fin]; F.items.forEach(o=>{ if(o.g){ o.x=o.sx; o.y=o.sy; delete o.g; } }); this.fin=0; },   // 끝나면 꽃·하트는 원래 흩어진 자리로 (큰 루비꽃·큰 하트는 남기지 않음)
   drawBig(G,t,e,a,k=1){ if(a<=0) return; const cx=W/2, cy=H*.36;
     if(G===2){ const R=H*(.23+e*.025)*k;
       glowDot(cx,cy,R*2.3,'255,40,80',a*(.45+e*.3));
@@ -3342,7 +3342,6 @@ const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, 
     if(!this.spr) this.spr={ruby:mkRuby(), h:[mkHeart('#ff8fb8','#e91e63'),mkHeart('#ff5c7a','#c2002f'),mkHeart('#fff3f7','#ffa3c2')]};
     const F=this.fx[G], fin=this.fin===G, gp=fin?ease(clamp(this.finT/3.5)):0;
     if(fin) this.finT+=dt;
-    if(F.done && !fin) this.drawBig(G,t,e,.32);           // 피날레 뒤 공연에서는 뒤에 은은하게
     for(const o of F.items){ o.age+=dt; if(o.flash>0) o.flash-=dt*1.2;
       let x=o.x, y=o.y, al=clamp(o.age*2)*(o.dim?.4:1);
       if(o.g){ x=lerp(o.sx,o.gx,gp); y=lerp(o.sy,o.gy,gp); if(G===2) al*=1-gp*gp; }
