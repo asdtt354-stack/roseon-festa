@@ -2942,42 +2942,98 @@ const S5 = { name:"난타 · 칼의 울음", steps:["난타 비트","함성 게�
   }
 };
 /* ================= 장면 8 · 연극 「변학도의 생일잔치」 ================= */
-const S8 = { name:"연극 · 변학도의 생일잔치", steps:["잔치 마당","암행어사 출두!"], step:0, lan:[], bits:[], fT:0, shake:0,
-  enter(){ this.step=0; this.fT=0; this.bits=[]; this.lan=[]; for(let i=0;i<7;i++) this.lan.push({u:(i+.5)/7,p:rand(0,6),len:rand(.1,.2)});
+// 배경: 조선 관아(동헌) — 기와지붕·단청·붉은 기둥·현판·돌 기단·마당, 대청 안 壽자 병풍
+const S8 = { name:"연극 · 변학도의 생일잔치", steps:["관아 잔치 마당","암행어사 출두!"], step:0, lan:[], bits:[], fT:0, shake:0, bg:null, bgW:0, bgH:0,
+  enter(){ this.step=0; this.fT=0; this.bits=[]; this.lan=[]; for(let i=0;i<6;i++) this.lan.push({u:.17+i*.132,p:rand(0,6),len:rand(.03,.06)});
     setCaption("변학도의 생일잔치","연극동아리","serif"); },
   next(){ if(this.step===0){ this.step=1; this.fT=0; this.shake=1; for(let i=0;i<160;i++) this.bit(true); } },
   prev(){ if(this.step===1){ this.step=0; } },
   bit(big){ const a=rand(0,Math.PI*2), v=big?rand(200,900):rand(30,90);
     this.bits.push({x:big?W/2:rand(0,W),y:big?H*.45:-20,vx:big?Math.cos(a)*v:rand(-20,20),vy:big?Math.sin(a)*v:v,r:rand(4,9),c:['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#f72585'][Math.floor(rand(0,5))],l:big?rand(2,4):9,rot:rand(0,6)}); },
+  // 움직이지 않는 관아 그림은 한 번만 그려 둠
+  buildBg(){
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    // 해 질 녘 하늘
+    let gr=g.createLinearGradient(0,0,0,H*.62); gr.addColorStop(0,'#1d1a45'); gr.addColorStop(.55,'#7a3b5c'); gr.addColorStop(1,'#e0864e');
+    g.fillStyle=gr; g.fillRect(0,0,W,H);
+    // 먼 산
+    g.fillStyle='#3a2f4a'; g.beginPath(); g.moveTo(0,H*.5);
+    for(let i=0;i<=40;i++){ const u=i/40; g.lineTo(u*W,H*(.42+.06*Math.sin(u*7.3)+.03*Math.sin(u*17))); } g.lineTo(W,H*.6); g.lineTo(0,H*.6); g.fill();
+    // 마당
+    gr=g.createLinearGradient(0,H*.7,0,H); gr.addColorStop(0,'#b9a27a'); gr.addColorStop(1,'#6e5a3c'); g.fillStyle=gr; g.fillRect(0,H*.7,W,H*.3);
+    // 담장 (양옆)
+    for(const [x0,x1] of [[0,W*.1],[W*.9,W]]){ g.fillStyle='#a39c8c'; g.fillRect(x0,H*.5,x1-x0,H*.22);
+      g.strokeStyle='rgba(60,55,50,.5)'; g.lineWidth=1; for(let y=H*.52;y<H*.72;y+=H*.035){ g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke(); }
+      g.fillStyle='#2f343d'; g.fillRect(x0,H*.475,x1-x0,H*.03); }
+    // 돌 기단
+    const by0=H*.645, by1=H*.715; g.fillStyle='#8d8a82'; g.fillRect(W*.1,by0,W*.8,by1-by0);
+    g.strokeStyle='rgba(40,38,35,.45)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(W*.1,(by0+by1)/2); g.lineTo(W*.9,(by0+by1)/2); g.stroke();
+    for(let i=0;i<=16;i++){ const x=W*.1+i*W*.05, y=i%2?by0:(by0+by1)/2; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+(by1-by0)/2); g.stroke(); }
+    // 가운데 돌계단
+    for(let k=0;k<3;k++){ const y=by1+k*H*.022; g.fillStyle=k%2?'#7c7972':'#96938a'; g.fillRect(W*(.43-k*.012),y-H*.022,W*(.14+k*.024),H*.022); }
+    // 대청 안 (어두운 실내) + 壽자 병풍
+    g.fillStyle='#2a1a12'; g.fillRect(W*.13,H*.41,W*.74,by0-H*.41);
+    const pn=8, px0=W*.3, pw=W*.4/pn;
+    for(let i=0;i<pn;i++){ const x=px0+i*pw; gr=g.createLinearGradient(x,0,x+pw,0); gr.addColorStop(0,'#c9a66b'); gr.addColorStop(1,'#a98648');
+      g.fillStyle=gr; g.fillRect(x+1,H*.445,pw-2,H*.17); g.strokeStyle='#5b3a1a'; g.lineWidth=2; g.strokeRect(x+1,H*.445,pw-2,H*.17);
+      g.fillStyle='#7a1d12'; g.textAlign='center'; g.textBaseline='middle'; g.font=`bold ${Math.round(pw*.62)}px "Nanum Myeongjo","Batang",serif`; g.fillText('壽',x+pw/2,H*.53); }
+    // 마루 끝
+    g.fillStyle='#6b3f22'; g.fillRect(W*.11,by0-H*.022,W*.78,H*.022);
+    // 붉은 기둥
+    for(let i=0;i<6;i++){ const x=W*(.15+i*.14); gr=g.createLinearGradient(x-W*.011,0,x+W*.011,0); gr.addColorStop(0,'#5e1d12'); gr.addColorStop(.45,'#a8392a'); gr.addColorStop(1,'#4a150d');
+      g.fillStyle=gr; g.fillRect(x-W*.011,H*.405,W*.022,by0-H*.405); g.fillStyle='#7a7468'; g.fillRect(x-W*.016,by0-H*.012,W*.032,H*.014); }
+    // 단청 (처마 아래 띠)
+    const dy0=H*.37, dh=H*.04, cols=['#1f6f5c','#c1121f','#1d4e9e','#e9b949','#1f6f5c','#2a7f8f'];
+    g.save(); g.beginPath(); g.rect(W*.1,dy0,W*.8,dh); g.clip();
+    for(let i=0;i*dh*1.3<W*.8;i++){ const x=W*.1+i*dh*1.3; g.fillStyle=cols[i%cols.length]; g.fillRect(x,dy0,dh*1.3,dh);
+      g.fillStyle='rgba(255,255,255,.8)'; g.beginPath(); g.arc(x+dh*.65,dy0+dh*.5,dh*.25,0,Math.PI*2); g.fill();
+      g.fillStyle='#c1121f'; g.beginPath(); g.arc(x+dh*.65,dy0+dh*.5,dh*.11,0,Math.PI*2); g.fill(); }
+    g.restore(); g.fillStyle='#1f6f5c'; g.fillRect(W*.1,dy0+dh,W*.8,H*.008);
+    // 기와지붕 (처마 끝이 살짝 들린 곡선)
+    const ry=H*.12, ey=H*.37;
+    g.beginPath(); g.moveTo(W*.03,H*.29);
+    g.quadraticCurveTo(W*.07,ey+H*.005,W*.14,ey); g.lineTo(W*.86,ey); g.quadraticCurveTo(W*.93,ey+H*.005,W*.97,H*.29);
+    g.quadraticCurveTo(W*.84,H*.25,W*.72,ry); g.lineTo(W*.28,ry); g.quadraticCurveTo(W*.16,H*.25,W*.03,H*.29); g.closePath();
+    gr=g.createLinearGradient(0,ry,0,ey); gr.addColorStop(0,'#2a2f39'); gr.addColorStop(1,'#454c59'); g.fillStyle=gr; g.fill();
+    // 기와 골
+    g.save(); g.clip(); g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2;
+    for(let i=0;i<=60;i++){ const u=i/60, xt=W*(.28+.44*u), xb=W*(.03+.94*u); g.beginPath(); g.moveTo(xt,ry); g.lineTo(xb,ey); g.stroke(); }
+    g.strokeStyle='rgba(255,255,255,.06)'; g.lineWidth=1; for(let i=0;i<=60;i++){ const u=(i+.5)/60; g.beginPath(); g.moveTo(W*(.28+.44*u),ry); g.lineTo(W*(.03+.94*u),ey); g.stroke(); }
+    g.restore();
+    // 처마 끝 (막새줄)
+    g.strokeStyle='#1a1d23'; g.lineWidth=H*.012; g.beginPath(); g.moveTo(W*.03,H*.29); g.quadraticCurveTo(W*.07,ey+H*.005,W*.14,ey); g.lineTo(W*.86,ey); g.quadraticCurveTo(W*.93,ey+H*.005,W*.97,H*.29); g.stroke();
+    // 용마루
+    g.fillStyle='#1d2027'; g.beginPath(); g.moveTo(W*.25,ry-H*.035); g.quadraticCurveTo(W*.27,ry-H*.005,W*.29,ry); g.lineTo(W*.71,ry); g.quadraticCurveTo(W*.73,ry-H*.005,W*.75,ry-H*.035); g.lineTo(W*.74,ry+H*.012); g.lineTo(W*.26,ry+H*.012); g.closePath(); g.fill();
+    g.fillStyle='#d8d2c4'; g.fillRect(W*.28,ry+H*.006,W*.44,H*.008);
+    // 현판 東軒
+    const hw=W*.13, hh=H*.065, hx=W*.5-hw/2, hy=H*.2;
+    g.fillStyle='#e9b949'; g.fillRect(hx-4,hy-4,hw+8,hh+8); g.fillStyle='#2b1a10'; g.fillRect(hx,hy,hw,hh);
+    g.fillStyle='#f1d48a'; g.textAlign='center'; g.textBaseline='middle'; g.font=`bold ${Math.round(hh*.62)}px "Nanum Myeongjo","Batang",serif`; g.fillText('東 軒',W*.5,hy+hh*.52);
+    // 가장자리 어둡게
+    gr=g.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,H*.95); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.55)'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+    this.bg=c; this.bgW=W; this.bgH=H; },
   lantern(x,y,s,e){
-    glowDot(x,y+s*.9,s*(2.2+e*1.5),'255,170,90',.35+e*.35);
+    glowDot(x,y+s*.9,s*(2.4+e*1.6),'255,170,90',.4+e*.35);
     ctx.save(); ctx.translate(x,y);
-    ctx.strokeStyle='#d4a63a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-H); ctx.lineTo(0,0); ctx.stroke();
+    ctx.strokeStyle='#d4a63a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-H*.06); ctx.lineTo(0,0); ctx.stroke();
     ctx.fillStyle='#d4a63a'; ctx.fillRect(-s*.45,0,s*.9,s*.18);
-    ctx.fillStyle='#c1121f'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.18,s*1.2,s*.75,[s*.3,s*.3,0,0]); ctx.fill();
-    ctx.fillStyle='#1d4e9e'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.93,s*1.2,s*.75,[0,0,s*.3,s*.3]); ctx.fill();
-    ctx.fillStyle=`rgba(255,220,150,${.25+e*.4})`; ctx.fillRect(-s*.6,s*.18,s*1.2,s*1.5);
+    ctx.fillStyle='#d62839'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.18,s*1.2,s*.75,[s*.3,s*.3,0,0]); ctx.fill();
+    ctx.fillStyle='#2456b8'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.93,s*1.2,s*.75,[0,0,s*.3,s*.3]); ctx.fill();
+    ctx.fillStyle=`rgba(255,220,150,${.12+e*.3})`; ctx.fillRect(-s*.6,s*.18,s*1.2,s*1.5);
     ctx.fillStyle='#d4a63a'; ctx.fillRect(-s*.45,s*1.68,s*.9,s*.16);
     ctx.strokeStyle='#ff4d6d'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,s*1.84); ctx.lineTo(0,s*2.5); ctx.stroke();
     ctx.restore(); },
   draw(t,dt){
     const e=A.env;
+    if(!this.bg || this.bgW!==W || this.bgH!==H) this.buildBg();
     let ox=0, oy=0; if(this.shake>0){ ox=rand(-1,1)*this.shake*18; oy=rand(-1,1)*this.shake*12; this.shake-=dt*1.2; }
     ctx.save(); ctx.translate(ox,oy);
-    const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#3a0a14'); bg.addColorStop(.7,'#1a0408'); bg.addColorStop(1,'#120305'); ctx.fillStyle=bg; ctx.fillRect(-30,-30,W+60,H+60);
-    // 마루
-    const fy=H*.74; const fl=ctx.createLinearGradient(0,fy,0,H); fl.addColorStop(0,'#6b3a1c'); fl.addColorStop(1,'#2e1608'); ctx.fillStyle=fl; ctx.fillRect(-30,fy,W+60,H-fy+30);
-    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2; for(let i=0;i<6;i++){ const y=fy+(H-fy)*Math.pow((i+1)/6,1.6); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-    // 가운데 壽 (생일)
-    ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.globalAlpha=.16+e*.18; ctx.fillStyle='#ffd166'; ctx.shadowColor='#ffb703'; ctx.shadowBlur=40;
-    ctx.font=`bold ${Math.round(H*.42)}px "Nanum Myeongjo","Batang","Noto Serif KR",serif`; ctx.fillText('壽',W/2,H*.47); ctx.restore();
-    // 단청 띠
-    const bh=H*.07, cols=['#1f6f5c','#c1121f','#1d4e9e','#e9b949','#1f6f5c','#7b2cbf'];
-    for(let i=0;i*bh*1.2<W;i++){ ctx.fillStyle=cols[i%cols.length]; ctx.fillRect(i*bh*1.2,0,bh*1.2,bh); ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(i*bh*1.2+bh*.6,bh*.5,bh*.22,0,Math.PI*2); ctx.fill(); }
-    ctx.fillStyle='#e9b949'; ctx.fillRect(0,bh,W,H*.008);
-    // 청사초롱
+    ctx.drawImage(this.bg,0,0);
+    // 잔치 불빛 (소리에 따라 따뜻하게)
+    glowDot(W/2,H*.55,H*(.45+e*.15),'255,150,70',.18+e*.2);
+    // 처마 아래 청사초롱
     const sw=this.step===1 && this.fT<3 ? 1.5 : .25+e*.5;
-    for(const L of this.lan){ const x=L.u*W+Math.sin(t*1.1+L.p)*W*.008*sw*3, y=bh+H*L.len; this.lantern(x,y,H*.045,e); }
+    for(const L of this.lan){ const x=L.u*W+Math.sin(t*1.1+L.p)*W*.006*sw*3, y=H*(.415+L.len); this.lantern(x,y,H*.038,e); }
     // 꽃가루
     if(this.bits.length<300 && Math.random()<dt*(2+e*12+(A.hit?20:0))) this.bit(false);
     for(const b of this.bits){ b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.l<9){ b.vy+=300*dt; b.vx*=.99; } b.l-=dt; b.rot+=dt*4;
@@ -2986,9 +3042,9 @@ const S8 = { name:"연극 · 변학도의 생일잔치", steps:["잔치 마당",
     // 암행어사 출두!
     if(this.step===1){ this.fT+=dt;
       if(this.fT<.5) shade(1-this.fT*2,'255,255,255');
+      shade(.35*clamp(this.fT/.6),'0,0,0');
       const a=clamp((this.fT-.2)/.4), sc=1+Math.max(0,.6-this.fT)*1.2;
       ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*.42); ctx.scale(sc,sc);
-      // 마패
       const R=H*.11; const mg=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R); mg.addColorStop(0,'#f6d77a'); mg.addColorStop(1,'#8a5a14');
       ctx.fillStyle=mg; ctx.shadowColor='rgba(255,210,90,.9)'; ctx.shadowBlur=40; ctx.beginPath(); ctx.arc(0,-H*.12,R,0,Math.PI*2); ctx.fill();
       ctx.shadowBlur=0; ctx.fillStyle='#5a3606'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`bold ${Math.round(R*.55)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('馬牌',0,-H*.12);
