@@ -72,6 +72,7 @@
           <tr><td><k>←</k></td><td>이전 단계 (실수했을 때)</td></tr>
           <tr><td><k>B</k></td><td>암전 / 다시 밝게</td></tr>
           
+          <tr><td><k>C</k></td><td>선명 모드 (조명에 화면이 흐릴 때: 끔 → 1단계 → 2단계)</td></tr>
           <tr><td><k>Q</k></td><td>QR코드 보이기 / 숨기기</td></tr>
           <tr><td><k>H</k></td><td>안내창 보이기 / 숨기기</td></tr>
           <tr><td><k>G</k></td><td>이 조작방법 보기</td></tr>
@@ -3295,6 +3296,8 @@ function drawQR(){
 }
 
 /* ================= 진행 ================= */
+// 조명 때문에 화면이 흐릴 때: 더 밝고 진하게
+let vivid=0; const VIVID=['','brightness(1.2) contrast(1.2) saturate(1.3)','brightness(1.4) contrast(1.35) saturate(1.5)'];
 const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7,S8,S9];
 const VID=[1,2,3,4,5,8,9]; const isVid=i=>VID.includes(i);
 let cur=0, black=0, blackTarget=0, enterFade=1, started=false, hudOn=true, last=performance.now(), T=0;
@@ -3343,6 +3346,7 @@ window.addEventListener('keydown',ev=>{
   else if(k==='v'||k==='V'){ togglePromo(); }
   else if(k==='q'||k==='Q'){ P.qrOn=!P.qrOn; P.qrAutoT=0; }
   else if(k==='t'||k==='T'){ P.sim=!P.sim; }
+  else if(k==='c'||k==='C'){ vivid=(vivid+1)%3; cv.style.filter=VIVID[vivid]; }   // 선명 모드: 끔 → 1단계 → 2단계
   else if(k==='g'||k==='G'||k==='?'||k==='/'){ const g=document.getElementById('guide'); g.style.display=g.style.display==='block'?'none':'block'; }
   else if(k==='Escape'){ document.getElementById('guide').style.display='none'; }
   else if(k===']'){ A.gain*=1.25; }
@@ -3375,8 +3379,9 @@ function drawHUD(){
    ` · 휴대폰 화면: <b>${({wait:(P.wordSet==='glow'?'붉은 불빛':'대기'),summer:'키워드 고르기',star:'별 보내기',stardone:'황금별 완성',end:'감사 인사'})[P.state]||'-'}</b><br>받은 단어 ${P.words} · 받은 별 ${P.stars}${P.sim?' · <span style="color:#f9a8d4">가상 관객 테스트 중</span>':''}</div>`+
    (P.err?`<div class="warn">${P.err}</div>`:'')+
    (promo.style.display!=='none'?'<div style="color:#f9a8d4">▶ 홍보영상 재생 중 (V로 닫기)</div>':'')+
+   (vivid?`<div style="color:#86efac">선명 모드 ${vivid}단계 (C로 바꾸기)</div>`:'')+
    (black>.5?'<div class="warn">● 암전 중 (B로 해제)</div>':'')+
-   `<div class="keys">0 대기 · 8 연극 · 1 오케 · 2 해금 · 4 등대지기 · 3 합창 · 5 난타 · 9 특별출연 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
+   `<div class="keys">0 대기 · 8 연극 · 1 오케 · 2 해금 · 4 등대지기 · 3 합창 · 5 난타 · 9 특별출연 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · <b>C 선명 모드</b> · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
 }
 
 function loop(now){
