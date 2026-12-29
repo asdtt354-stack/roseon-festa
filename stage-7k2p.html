@@ -2595,7 +2595,7 @@ function drawCaption(dt){
 
 /* ================= 장면 0 · 대기 ================= */
 const S0 = { name:"대기 화면 · ROSE:ON", steps:["제목"], petals:[],
-  enter(){ this.petals=[]; for(let i=0;i<45;i++) this.petals.push(this.mk(true)); },
+  enter(){ caption.t=99; this.petals=[]; for(let i=0;i<45;i++) this.petals.push(this.mk(true)); },
   mk(any){ return {x:rand(0,W),y:any?rand(-H,H):-30,vy:rand(40,110),vx:rand(-30,30),r:rand(8,18),a:rand(0,6),va:rand(-2,2),f:rand(0,6)}; },
   petal(p,t){
     ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.scale(1,.55+.45*Math.sin(t*2+p.f));
@@ -3444,7 +3444,7 @@ const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, 
 };
 
 const S6 = { name:"엔딩", steps:["엔딩 크레딧","감사 인사"], step:0, y:0, cardT:0, burst:[],
-  enter(){ this.step=0; this.y=H*1.02; this.cardT=0; this.burst=[]; S0.enter(); },
+  enter(){ this.step=0; this.y=H*1.02; this.cardT=0; this.burst=[]; caption.t=99; S0.enter(); },   // 앞 무대의 곡 제목 자막은 지움
   next(){ if(this.step===0){ this.step=1; this.cardT=0; } },
   prev(){ if(this.step===1){ this.step=0; this.y=H*1.02; } },
   draw(t,dt){
