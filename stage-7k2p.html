@@ -3271,7 +3271,7 @@ const PROGRAM = [
 // 학급 공연의 학년 (3: 키워드 · 2: 루비꽃 · 1: 하트)
 PROGRAM.forEach(p=>{ const m=/^(\d)학년 \d+반$/.exec(p.team); if(m) p.g=+m[1]; });
 // 이 반 공연이 끝나고 → 를 누르면 큰 루비꽃 / 큰 하트가 나옴 (반 이름만 바꾸면 위치가 바뀜)
-const GRADE_FINALE={ 2:"2학년 5반", 1:"1학년 6반" };
+const GRADE_FINALE={ 2:"2학년 6반", 1:"1학년 8반" };
 PROGRAM.forEach(p=>{ if(p.g && GRADE_FINALE[p.g]===p.team) p.fin=true; });
 
 const CREDITS = (()=>{ const out=[]; let last="";
