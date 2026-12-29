@@ -69,6 +69,7 @@
           <tr><td><k>0</k>~<k>9</k></td><td>장면 바로 가기 (6 엔딩 · 7 순서 화면 · 8 연극 · 9 특별출연)</td></tr>
           <tr><td><k>7</k> <k>P</k></td><td>공연 순서 화면으로 돌아가기</td></tr>
           <tr><td><k>→</k></td><td>다음 단계 (곡 안에서 넘기기)</td></tr>
+          <tr><td><k>Enter</k></td><td>순서 화면에서 누르면 그 팀 무대에 <b>테크노 영상</b> (다시 누르면 순서 화면)</td></tr>
           <tr><td><k>←</k></td><td>이전 단계 (실수했을 때)</td></tr>
           <tr><td><k>B</k></td><td>암전 / 다시 밝게</td></tr>
           
@@ -2434,6 +2435,8 @@ const CONFIG = {
                   words:["겨울 바다","등대 불빛","눈꽃","파도 소리","따뜻한 마음","별빛","지켜 줄게","고마워요"] },
     nanta:      { title:"🥁 난타에 보내는 함성",
                   words:["두근두근","쿵쾅쿵쾅","신난다!","에너지 폭발","심장이 뛰어","불꽃 무대"] },
+    dance:      { title:"💃 댄스 무대에 보내는 응원",
+                  words:["춤신춤왕!","무대 찢었다!","앵콜! 앵콜!","멋짐 폭발","심쿵!","칼군무 최고"] },
     sax:        { title:"🎷 교장선생님께 보내는 한마디",
                   words:["교장선생님 최고!","감동이에요","멋져요 교장선생님","사랑해요","앵콜! 앵콜!"] }
   },
@@ -2542,7 +2545,7 @@ function updateAudio(t,dt){
 }
 
 /* ================= 객석 키워드 (진한 색으로 떠오르기) ================= */
-const WORD_COLORS=['#ff2f7a','#ffb000','#00d8ff','#7dff3a','#ff5cf0','#ff6a00'];
+const WORD_COLORS=['#ffe600','#a6ff00','#4fdcff','#ffffff'];   // 노랑·연두·하늘·흰색 (무대 조명 아래 잘 보이는 색)
 function makeFloat(){ return { list:[], queue:[], ci:0,
   reset(){ this.list=[]; this.queue=[]; },
   add(w){ if(this.queue.length<80) this.queue.push(w); },
@@ -3101,6 +3104,40 @@ const S9 = { name:"특별출연 · 교장선생님 색소폰", steps:["별빛 �
   }
 };
 
+/* ================= 장면 10 · 댄스 「테크노」 ================= */
+// 밝은 노랑·연두·하늘색 레이저 + 터널 + 비트 링. 효과는 학생에게 가려지지 않게 화면 위쪽 중심
+const TCOL=['255,230,0','170,255,0','60,220,255'];
+const S10 = { name:"댄스 · 테크노", steps:["테크노 비트"], step:0, rings:[], flash:0, rot:0, ci:0, zt:0, fw:makeFloat(),
+  enter(){ this.rings=[]; this.flash=0; this.fw.reset(); const p=PROGRAM[S7.idx]; setCaption(p.team,p.songs||""); },
+  draw(t,dt){
+    const e=A.env, cx=W/2, cy=H*.36;
+    const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,H); bg.addColorStop(0,'#12265c'); bg.addColorStop(1,'#03040f'); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    if(A.hit){ this.ci=(this.ci+1)%3; this.flash=.1; if(this.rings.length<12) this.rings.push({r:H*.05,l:1,c:TCOL[this.ci]}); }
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    // 터널 (비트에 맞춰 다가오는 네모)
+    this.zt=(this.zt+dt*(.25+A.bass*1.2))%1;
+    for(let k=0;k<7;k++){ const u=Math.pow((k+this.zt)/7,2.2), sz=u*H*1.3;
+      ctx.strokeStyle=`rgba(${TCOL[(k+this.ci)%3]},${.15+u*.6})`; ctx.lineWidth=2+u*5;
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.sin(t*.3)*.25+k*.1); ctx.strokeRect(-sz,-sz*.56,sz*2,sz*1.12); ctx.restore(); }
+    // 레이저 (위에서 부채꼴로)
+    this.rot+=dt*(.3+e*1.5);
+    for(let i=0;i<10;i++){ const a=Math.PI*(.08+.84*(i/9))+Math.sin(this.rot+i*.9)*.25, L=H*1.6, c=TCOL[i%3];
+      const g=ctx.createLinearGradient(cx,0,cx+Math.cos(a)*L,Math.sin(a)*L); g.addColorStop(0,`rgba(${c},${.5+e*.4})`); g.addColorStop(1,`rgba(${c},0)`);
+      ctx.strokeStyle=g; ctx.lineWidth=3+e*8; ctx.beginPath(); ctx.moveTo(cx,-10); ctx.lineTo(cx+Math.cos(a)*L,Math.sin(a)*L); ctx.stroke(); }
+    // 비트 링
+    for(const r of this.rings){ r.r+=dt*H*(.7+e); r.l-=dt*1.1; ctx.strokeStyle=`rgba(${r.c},${Math.max(0,r.l)})`; ctx.lineWidth=4+8*r.l; ctx.beginPath(); ctx.arc(cx,cy,r.r,0,Math.PI*2); ctx.stroke(); }
+    this.rings=this.rings.filter(r=>r.l>0);
+    glowDot(cx,cy,H*(.12+e*.2),TCOL[this.ci],.5+e*.4);
+    // 이퀄라이저 (가운데 높이에서 위로)
+    const N=48,bw=W/N; for(let i=0;i<N;i++){ let v; if(A.freq) v=A.freq[Math.floor(2+Math.pow(Math.abs(i-N/2+.5)/(N/2),1.5)*250)]/255; else v=clamp(e*(.35+.65*Math.abs(Math.sin(i*.6+t*7))));
+      const h=v*H*.22; ctx.fillStyle=`rgba(${TCOL[i%3]},.8)`; ctx.fillRect(i*bw+3,H*.6-h,bw-6,h); }
+    ctx.restore();
+    if(this.flash>0){ shade(this.flash,'255,255,255'); this.flash-=dt*1.5; }
+    this.fw.draw(t,dt,{y0:.3,y1:.55});
+  }
+};
+function goTechno(){ cur=10; S10.enter(); enterFade=1; }
+
 /* ================= 장면 6 · 엔딩 ================= */
 // ✏️ 공연 순서 (순서 화면과 엔딩 크레딧이 모두 이 목록을 써요)
 //   scene: 영상 장면 번호가 있는 순서는 순서 화면에서 Enter를 누르면 그 장면으로 넘어가요
@@ -3119,13 +3156,13 @@ const PROGRAM = [
   {part:"1부", team:"3학년 8반", songs:"노바디, Gee, love119"},
   {part:"1부", team:"3학년 2반", songs:"낙낙, 써니"},
   {part:"2부", team:"합창동아리", songs:"황금별", scene:3},
-  {part:"2부", team:"도움반 댄스", songs:"파이팅 해야지, 음악의 신"},
+  {part:"2부", team:"도움반 댄스", songs:"파이팅 해야지, 음악의 신", techno:true},
   {part:"2부", team:"난타동아리", songs:"칼의 울음", scene:5},
   {part:"2부", team:"2학년 3반", songs:"하트쉐이커"},
   {part:"2부", team:"2학년 8반", songs:"키싱유, 행복"},
   {part:"2부", team:"2학년 5반", songs:"머스트해브 러브, 시그널"},
   {part:"2부", team:"2학년 6반", songs:"러브송"},
-  {part:"2부", team:"댄스", songs:"텐미닛, 레모네이드, 마지막처럼"},
+  {part:"2부", team:"댄스", songs:"텐미닛, 레모네이드, 마지막처럼", techno:true},
   {part:"2부", team:"1학년 6반", songs:"머스트해브 러브, 헐"},
   {part:"2부", team:"1학년 2반", songs:"치얼업, 올 아이 원트 포 크리스마스"},
   {part:"2부", team:"1학년 8반", songs:"행복, 예쁘다"},
@@ -3253,7 +3290,7 @@ function initParticipation(){
 }
 // 휴대폰으로 보내는 목록: 맨 앞 "#제목" + 장면 키워드 + 응원글 (휴대폰은 이 목록의 번호를 보냄)
 function wordArrOf(set){ if(set==='glow') return ['#glow']; const w=CONFIG.wordSets[set]; return w ? ['#'+w.title, ...w.words, ...CONFIG.cheers] : []; }
-function wordTarget(){ if(cur===1 && S1.step>=1) return S1.fw; if(cur===4) return S4.fw; if(cur===5) return S5.fw; if(cur===9) return S9.fw; return null; }
+function wordTarget(){ if(cur===1 && S1.step>=1) return S1.fw; if(cur===4) return S4.fw; if(cur===5) return S5.fw; if(cur===9) return S9.fw; if(cur===10) return S10.fw; return null; }
 function onWord(i){ const w=P.wordArr[i]; if(typeof i!=='number'||!w||w[0]==='#') return; P.words++; const f=wordTarget(); if(f) f.add(w); }
 function onStars(n){ n=Math.min(30,Math.max(0,n|0)); P.stars+=n; if(cur===3 && S3.step===0) for(let k=0;k<n;k++) S3.addStar(true); }
 function audienceState(){
@@ -3261,6 +3298,7 @@ function audienceState(){
   if(cur===4) return ['summer','lighthouse'];
   if(cur===5) return ['summer','nanta'];
   if(cur===9) return ['summer','sax'];
+  if(cur===10) return ['summer','dance'];
   if(cur===2) return ['wait','glow'];          // 해금 「인연」: 휴대폰 붉은 불빛
   if(cur===3) return [S3.step===0 ? 'star' : 'stardone',''];
   if(cur===6) return ['end',''];
@@ -3268,7 +3306,7 @@ function audienceState(){
 }
 function syncState(dt){
   const [st,set]=audienceState();
-  let nowItem=null; if(cur===7) nowItem=PROGRAM[S7.idx]; else if(isVid(cur)) nowItem=PROGRAM.find(p=>p.scene===cur);
+  let nowItem=null; if(cur===7||cur===10) nowItem=PROGRAM[S7.idx]; else if(isVid(cur)) nowItem=PROGRAM.find(p=>p.scene===cur);
   const now=nowItem? nowItem.team+(nowItem.songs?' · '+nowItem.songs:'') : '';
   if(st+'|'+set+'|'+now!==P.stateKey){
     const changed=(st+set)!==(P.state+P.wordSet); P.state=st; P.wordSet=set; P.stateKey=st+'|'+set+'|'+now;
@@ -3298,7 +3336,7 @@ function drawQR(){
 /* ================= 진행 ================= */
 // 조명 때문에 화면이 흐릴 때: 더 밝고 진하게
 let vivid=0; const VIVID=['','brightness(1.2) contrast(1.2) saturate(1.3)','brightness(1.4) contrast(1.35) saturate(1.5)'];
-const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7,S8,S9];
+const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10];
 const VID=[1,2,3,4,5,8,9]; const isVid=i=>VID.includes(i);
 let cur=0, black=0, blackTarget=0, enterFade=1, started=false, hudOn=true, last=performance.now(), T=0;
 function go(i){
@@ -3308,26 +3346,26 @@ function go(i){
 // ▶ 공연 흐름: → 하나로 프로그램 순서대로 (영상 무대는 그 장면으로, 끝나면 다음 순서로)
 function progIdxOfScene(s){ return PROGRAM.findIndex(p=>p.scene===s); }
 function enterItem(i){ i=Math.max(0,Math.min(PROGRAM.length-1,i)); S7.idx=i; const sc=PROGRAM[i].scene;
-  if(sc){ go(sc); } else if(cur===7){ S7.sw=0; } else { cur=7; S7.enter(); enterFade=1; } }
+  if(sc){ go(sc); } else if(PROGRAM[i].techno){ goTechno(); } else if(cur===7){ S7.sw=0; } else { cur=7; S7.enter(); enterFade=1; } }
 function showNext(){
   const s=SCENES[cur];
   if(cur===0){ enterItem(S7.idx); return; }
-  if(cur===7){ if(S7.idx<PROGRAM.length-1) enterItem(S7.idx+1); else go(6); return; }
+  if(cur===7||cur===10){ if(S7.idx<PROGRAM.length-1) enterItem(S7.idx+1); else go(6); return; }
   if(isVid(cur)){ if(curStep()<s.steps.length-1){ s.next(); return; }
     const k=progIdxOfScene(cur); if(k<PROGRAM.length-1) enterItem(k+1); else go(6); return; }
   s.next&&s.next();
 }
 function showPrev(){
   const s=SCENES[cur];
-  if(cur===7){ if(S7.idx>0) enterItem(S7.idx-1); return; }
+  if(cur===7||cur===10){ if(S7.idx>0) enterItem(S7.idx-1); return; }
   if(isVid(cur)){ if(curStep()>0){ s.prev(); return; } const k=progIdxOfScene(cur); if(k>0) enterItem(k-1); return; }
   s.prev&&s.prev();
 }
 function nextLabel(){
   if(cur===0) return PROGRAM[S7.idx].team;
-  let k = cur===7 ? S7.idx : (isVid(cur) ? progIdxOfScene(cur) : -1);
+  let k = (cur===7||cur===10) ? S7.idx : (isVid(cur) ? progIdxOfScene(cur) : -1);
   if(k<0) return '';
-  const n=PROGRAM[k+1]; return n ? n.team+(n.scene?' (영상 무대 ▶ '+n.scene+'번)':'') : '엔딩';
+  const n=PROGRAM[k+1]; return n ? n.team+(n.scene?' (영상 무대 ▶ '+n.scene+'번)':n.techno?' (테크노 영상)':'') : '엔딩';
 }
 function curStep(){ const s=SCENES[cur]; return s.step||0; }
 
@@ -3336,7 +3374,8 @@ window.addEventListener('keydown',ev=>{
   const k=ev.key;
   if(k>='0'&&k<='9'){ go(+k); }
   else if(k==='p'||k==='P'){ go(7); }
-  else if(k==='Enter' && cur===7){ const sc=PROGRAM[S7.idx].scene; if(sc) go(sc); }
+  else if(k==='Enter' && cur===7){ const sc=PROGRAM[S7.idx].scene; if(sc) go(sc); else goTechno(); }   // 순서 화면에서 Enter: 그 팀 무대에 테크노 영상
+  else if(k==='Enter' && cur===10){ cur=7; S7.enter(); enterFade=1; }                                  // 테크노에서 Enter: 순서 화면으로
   else if(k==='ArrowRight'||k==='PageDown'){ showNext(); }
   else if(k==='ArrowLeft'||k==='PageUp'){ showPrev(); }
   else if(k==='b'||k==='B'||k==='.'){ blackTarget=blackTarget?0:1; }
@@ -3381,7 +3420,7 @@ function drawHUD(){
    (promo.style.display!=='none'?'<div style="color:#f9a8d4">▶ 홍보영상 재생 중 (V로 닫기)</div>':'')+
    (vivid?`<div style="color:#86efac">선명 모드 ${vivid}단계 (C로 바꾸기)</div>`:'')+
    (black>.5?'<div class="warn">● 암전 중 (B로 해제)</div>':'')+
-   `<div class="keys">0 대기 · 8 연극 · 1 오케 · 2 해금 · 4 등대지기 · 3 합창 · 5 난타 · 9 특별출연 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · <b>C 선명 모드</b> · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
+   `<div class="keys">0 대기 · 8 연극 · 1 오케 · 2 해금 · 4 등대지기 · 3 합창 · 5 난타 · 9 특별출연 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br><b>Enter 테크노 영상</b> (순서 화면에서)<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · <b>C 선명 모드</b> · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
 }
 
 function loop(now){
