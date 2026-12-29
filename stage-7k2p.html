@@ -3533,6 +3533,7 @@ function syncState(dt){
     P.wordArr=wordArrOf(set);
     if(P.db) P.stateRef.set({scene:st, words:P.wordArr, now}).catch(e=>{ P.err="상태 저장 실패: "+e.message; });
     if(changed && (st==='summer'||st==='star'||set==='glow')) P.qrAutoT=25;   // 참여 순서가 되면 QR을 25초 자동 표시
+    else if(changed) P.qrAutoT=0;                                               // 참여가 없는 화면(엔딩·대기 등)으로 넘어가면 자동 QR은 바로 끔
   }
   if(P.qrAutoT>0) P.qrAutoT-=dt;
   if(P.sim && Math.random()<dt*4){ if(st==='summer') onWord(1+Math.floor(rand(0,P.wordArr.length-1))); else if(st==='star') onStars(1+Math.floor(rand(0,4))); }
