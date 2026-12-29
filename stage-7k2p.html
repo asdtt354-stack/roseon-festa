@@ -3572,6 +3572,9 @@ function showNext(){
 }
 function showPrev(){
   const s=SCENES[cur];
+  // 엔딩: ← 로 감사 인사 → 크레딧 → 마지막 순서(교장선생님 색소폰)로 돌아가기
+  if(cur===6){ if(S6.step===1){ S6.prev(); return; }
+    enterItem(PROGRAM.length-1); const z=SCENES[cur]; for(let i=0;i<6 && isVid(cur) && curStep()<z.steps.length-1;i++) z.next(); return; }
   if(cur===10 && S10.step>0){ S10.prev(); return; }
   if(cur===7 && S7.fin){ const F=S7.fx[S7.fin]; F.items.forEach(o=>{ delete o.g; }); S7.fin=0; return; }
   if(cur===7||cur===10){ if(S7.idx>0) enterItem(S7.idx-1); return; }
