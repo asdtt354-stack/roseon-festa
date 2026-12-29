@@ -13,7 +13,7 @@
   #hud .bar i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#facc15,#ef4444);width:0}
   #hud .keys{color:#bbb;font-size:12px;border-top:1px solid #444;margin-top:6px;padding-top:6px}
   #hud .warn{color:#fca5a5}
-  #qr{position:fixed;right:2.5vw;bottom:4vh;background:#fff;border-radius:16px;padding:12px 12px 8px;text-align:center;display:none;z-index:4;box-shadow:0 0 40px rgba(255,90,140,.7);transition:opacity .6s}
+  #qr{position:fixed;right:2.5vw;top:3vh;background:#fff;border-radius:16px;padding:12px 12px 8px;text-align:center;display:none;z-index:4;box-shadow:0 0 40px rgba(255,90,140,.7);transition:opacity .6s}
   #qr #qrimg img,#qr #qrimg svg{display:block;width:100%;height:auto}
   #qr #qrtxt{font-weight:bold;color:#b3002d;margin-top:6px}
   #guide{position:fixed;inset:0;background:rgba(10,2,6,.94);color:#f5f5f5;z-index:8;display:none;overflow:auto;font-size:15px}
@@ -43,7 +43,7 @@
 <div id="start">
   <h1>ROSE:ON FESTA · 무대 영상</h1>
   <p>화면을 클릭하면 시작합니다. 마이크 사용을 <b>허용</b>해 주세요.</p>
-  <p>F 전체화면 · H 안내창 숨기기 · 0~5 장면 선택 · → 다음 단계</p>
+  <p>F 전체화면 · H 안내창 숨기기 · 0~9 장면 선택 · → 다음 단계</p>
   <p style="color:#ffd76a">처음이면 시작한 뒤 <b>G 키</b>를 눌러 조작방법을 확인하세요</p>
   <div class="btn">클릭해서 시작</div>
 </div>
@@ -66,7 +66,7 @@
         </ol>
         <h3>② 기본 키</h3>
         <table>
-          <tr><td><k>0</k>~<k>7</k></td><td>장면 바로 가기 (6 엔딩 · 7 순서 화면)</td></tr>
+          <tr><td><k>0</k>~<k>9</k></td><td>장면 바로 가기 (6 엔딩 · 7 순서 화면 · 8 연극 · 9 특별출연)</td></tr>
           <tr><td><k>7</k> <k>P</k></td><td>공연 순서 화면으로 돌아가기</td></tr>
           <tr><td><k>→</k></td><td>다음 단계 (곡 안에서 넘기기)</td></tr>
           <tr><td><k>←</k></td><td>이전 단계 (실수했을 때)</td></tr>
@@ -82,6 +82,7 @@
           <tr><td><k>D</k></td><td>마이크가 안 되면 연습 모드 (저절로 움직임)</td></tr>
           <tr><td><k>Space</k></td><td>반응이 약할 때 수동 효과 (별·불빛)</td></tr>
           <tr><td><k>T</k></td><td>가상 관객 (참여가 적을 때 단어·별 채우기)</td></tr>
+          <tr><td><k>Space</k></td><td>황금별: 노란 별 15개 직접 띄우기</td></tr>
         </table>
       </div>
       <div class="gcol">
@@ -90,8 +91,8 @@
           <tr><th>시작 전</th><td><k>0</k> 대기 화면 · <k>Q</k> 큰 QR로 접속 안내</td></tr>
           <tr><th>공연 시작</th><td><k>→</k> 첫 순서(연극) 순서 화면</td></tr>
           <tr><th>팀이 바뀔 때</th><td><k>→</k> 다음 팀 순서 화면 (지금 무대 · 다음 순서)</td></tr>
-          <tr><th>영상 무대 차례</th><td><k>→</k> 를 누르면 <b>그 영상 장면으로 저절로</b><br>오케스트라 · 해금 · 합창 · 등대지기 · 난타</td></tr>
-          <tr><th>영상 무대 안</th><td><k>→</k> 곡 안의 다음 단계 (시계 깨짐 · 황금별 · 독주 등)</td></tr>
+          <tr><th>영상 무대 차례</th><td><k>→</k> 를 누르면 <b>그 영상 장면으로 저절로</b><br>연극 · 오케스트라 · 해금 · 등대지기 · 합창 · 난타 · 특별출연</td></tr>
+          <tr><th>영상 무대 안</th><td><k>→</k> 곡 안의 다음 단계 (암행어사 출두 · 시계 깨짐 · 썸머 그림 · 황금별 · 독주 · 붉은 노을 등)</td></tr>
           <tr><th>영상 무대 끝</th><td>마지막 단계에서 <k>→</k> → 다음 팀 순서 화면</td></tr>
           <tr><th>마지막 팀 뒤</th><td><k>→</k> 엔딩 크레딧 → THANK YOU</td></tr>
         </table>
@@ -2424,8 +2425,20 @@ const CONFIG = {
 
   // ── 객석 QR 참여 ──
   joinUrl: "https://roseon-festa.vercel.app/roseon.html",                          // 휴대폰 참여 페이지 주소 (예: https://아이디.github.io/저장소/roseon.html)
-  words: ["여름바다","수박","방학","매미","소나기","아이스크림","불꽃놀이","친구","해바라기","별밤",
-          "최고의 무대!","너무 멋져요","끝까지 화이팅!","포항여중 사랑해","오늘 주인공은 너!","박수 짝짝짝"], // 썸머 때 고를 단어 + 응원글
+  // 장면별로 휴대폰에 뜨는 키워드 (첫 줄 title = 휴대폰 화면 제목)
+  wordSets: {
+    summer:     { title:"☀️ 나의 여름 한 단어 · 응원 한마디",
+                  words:["여름바다","수박","방학","매미","소나기","아이스크림","불꽃놀이","친구","해바라기","별밤"] },
+    lighthouse: { title:"🗼 등대지기에게 보내는 한마디",
+                  words:["겨울 바다","등대 불빛","눈꽃","파도 소리","따뜻한 마음","별빛","지켜 줄게","고마워요"] },
+    nanta:      { title:"🥁 난타에 보내는 함성",
+                  words:["두근두근","쿵쾅쿵쾅","신난다!","에너지 폭발","심장이 뛰어","불꽃 무대"] },
+    sax:        { title:"🎷 교장선생님께 보내는 한마디",
+                  words:["교장선생님 최고!","감동이에요","멋져요 교장선생님","사랑해요","앵콜! 앵콜!"] }
+  },
+  // 모든 키워드 화면에 함께 나오는 응원글
+  cheers: ["멋져 멋져!","잘한다!","최고의 무대!","너무 멋져요","끝까지 화이팅!","박수 짝짝짝",
+           "포항여중 사랑해","오늘 주인공은 너!","대박!","감동이야","우리 반 최고!","소름 돋았어"],
   firebase: {                           // Firebase 콘솔 > 프로젝트 설정 > 내 앱 > 웹 앱 설정값(firebaseConfig)을 붙여 넣기
     apiKey: "AIzaSyCDVwgdyUj9ufikhdxa4ZY3QFF5ClB9NrA",
     authDomain: "pohang-empathy.firebaseapp.com",
@@ -2526,6 +2539,28 @@ function updateAudio(t,dt){
   if(A.demo && Math.random()<dt*2.2){ A.hit=true; }
 }
 
+/* ================= 객석 키워드 (진한 색으로 떠오르기) ================= */
+const WORD_COLORS=['#ff2f7a','#ffb000','#00d8ff','#7dff3a','#ff5cf0','#ff6a00'];
+function makeFloat(){ return { list:[], queue:[], ci:0,
+  reset(){ this.list=[]; this.queue=[]; },
+  add(w){ if(this.queue.length<80) this.queue.push(w); },
+  draw(t,dt,o={}){
+    const x0=o.x0??.08, x1=o.x1??.92, y0=o.y0??.55, y1=o.y1??.9;
+    if(this.queue.length && this.list.length<36 && Math.random()<dt*6){
+      const w=this.queue.shift(); this.list.push({w,x:rand(x0,x1)*W,y:rand(y0,y1)*H,vy:rand(22,42),age:0,life:rand(6,8),s:rand(.9,1.25),p:rand(0,6),c:WORD_COLORS[this.ci++%WORD_COLORS.length]});
+      o.onSpawn && o.onSpawn(this.list.at(-1)); }
+    ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';
+    for(const w of this.list){ w.age+=dt; w.y-=w.vy*dt; const a=Math.sin(clamp(w.age/w.life)*Math.PI);
+      const fs=Math.round(H*.05*w.s); ctx.font=`900 ${fs}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
+      const wx=w.x+Math.sin(t+w.p)*12, tw=ctx.measureText(w.w).width;
+      ctx.globalAlpha=a*.6; ctx.fillStyle='rgba(20,0,12,1)';           // 글씨 뒤 어두운 바탕
+      ctx.beginPath(); ctx.roundRect(wx-tw/2-fs*.45,w.y-fs*.68,tw+fs*.9,fs*1.36,fs*.68); ctx.fill();
+      ctx.globalAlpha=a; ctx.lineJoin='round';
+      ctx.lineWidth=fs*.16; ctx.strokeStyle='rgba(0,0,0,.85)'; ctx.strokeText(w.w,wx,w.y);
+      ctx.shadowColor=w.c; ctx.shadowBlur=18; ctx.fillStyle=w.c; ctx.fillText(w.w,wx,w.y); ctx.shadowBlur=0; }
+    ctx.restore(); this.list=this.list.filter(w=>w.age<w.life);
+  } }; }
+
 /* ================= 자막 ================= */
 let caption={text:"",sub:"",t:0,font:"gothic"};
 function setCaption(text,sub="",font="gothic"){ caption={text,sub,t:0,font}; }
@@ -2586,9 +2621,9 @@ function togglePromo(){ if(!CONFIG.promoFile) return; if(promo.style.display==='
 /* ================= 장면 1 · 오케스트라 ================= */
 const S1 = { name:"오케스트라", steps:["고장난 시계","썸머 · 바다 마을","썸머 · 해바라기","썸머 · 노을"],
   step:0, sec:0, min:0, gearA:0, sparks:[], shards:null, shardT:0, flies:[], fade:1, prevImg:null, curImg:null, zoomT:0, off:null,
-  words:[], queue:[],
-  addWord(w){ if(this.queue.length<80) this.queue.push(w); },
-  enter(){ this.step=0; this.sec=0; this.min=Math.PI*1.6; this.sparks=[]; this.shards=null; this.flies=[]; this.curImg=null; this.prevImg=null; this.words=[]; this.queue=[];
+  fw:makeFloat(),
+  addWord(w){ this.fw.add(w); },
+  enter(){ this.step=0; this.sec=0; this.min=Math.PI*1.6; this.sparks=[]; this.shards=null; this.flies=[]; this.curImg=null; this.prevImg=null; this.fw.reset();
     setCaption("고장난 시계","오케스트라"); },
   summerImg(i){ return [IMG.seaside,IMG.sunflower,IMG.sunset][i]; },
   next(){
@@ -2673,15 +2708,8 @@ const S1 = { name:"오케스트라", steps:["고장난 시계","썸머 · 바다
       const a=Math.sin(Math.min(1,f.age/f.l)*Math.PI);
       glowDot(f.x,f.y,6+e*10,'255,236,140',a*.9); }
     this.flies=this.flies.filter(f=>f.age<f.l); if(this.flies.length>500) this.flies.splice(0,this.flies.length-500);
-    // 객석에서 보낸 여름 단어
-    if(this.queue.length && this.words.length<36 && Math.random()<dt*6){ const w=this.queue.shift();
-      this.words.push({w,x:rand(.08,.92)*W,y:rand(.55,.92)*H,vy:rand(22,45),age:0,life:rand(6,8),s:rand(.8,1.25),p:rand(0,6)});
-      for(let i=0;i<6;i++) this.flies.push({x:this.words.at(-1).x+rand(-60,60),y:this.words.at(-1).y,vx:rand(-30,30),vy:rand(-80,-20),l:rand(1,2.5),age:0,p:rand(0,6)}); }
-    ctx.save(); ctx.textAlign='center';
-    for(const w of this.words){ w.age+=dt; w.y-=w.vy*dt; const a=Math.sin(clamp(w.age/w.life)*Math.PI);
-      ctx.globalAlpha=a; ctx.font=`bold ${Math.round(H*.042*w.s)}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
-      const wx=w.x+Math.sin(t+w.p)*12; ctx.shadowColor='rgba(255,150,40,.95)'; ctx.shadowBlur=22; ctx.lineWidth=6; ctx.strokeStyle='rgba(90,40,0,.55)'; ctx.strokeText(w.w,wx,w.y); ctx.fillStyle='#fffbe8'; ctx.fillText(w.w,wx,w.y); }
-    ctx.restore(); this.words=this.words.filter(w=>w.age<w.life);
+    // 객석에서 보낸 단어·응원글
+    this.fw.draw(t,dt,{onSpawn:w=>{ for(let i=0;i<6;i++) this.flies.push({x:w.x+rand(-60,60),y:w.y,vx:rand(-30,30),vy:rand(-80,-20),l:rand(1,2.5),age:0,p:rand(0,6)}); }});
     // 시계 깨짐
     if(this.shards){
       this.shardT+=dt; const R=this.clockR(), cx=W/2, cy=H*.47;
@@ -2744,9 +2772,11 @@ const S2 = { name:"해금 · 인연", steps:["수묵 붓선","붉은 실 · 마�
 };
 
 /* ================= 장면 3 · 합창 「황금별」 ================= */
-const S3 = { name:"합창 · 황금별", steps:["별 모으기","황금별"], step:0, stars:[], gT:0, shoot:[],
-  enter(){ this.step=0; this.stars=[]; this.shoot=[]; this.gT=0; setCaption("황금별","합창동아리","serif"); },
-  addStar(aud){ if(this.stars.length<900) this.stars.push({x:rand(.02,.98)*W,y:rand(.03,.8)*H,r:aud?rand(2,3.6):rand(1,3.2),p:rand(0,6),sp:rand(1.5,5),b:aud?1:0,flash:aud?1:0,tx:0,ty:0}); },
+// 처음엔 빈 하늘 → 학생이 누른 만큼 노란 별이 뜨고, 많이 모일수록 하늘 전체가 더 반짝 → → 키로 빅 황금별
+const S3 = { name:"합창 · 황금별", steps:["별 모으기 (학생 참여)","빅 황금별"], step:0, stars:[], gT:0, shoot:[], heat:0, sh:.8,
+  enter(){ this.step=0; this.stars=[]; this.shoot=[]; this.gT=0; this.heat=0; this.sh=.8; setCaption("황금별","합창동아리 · Piano 최혜윤","serif"); },
+  addStar(aud){ if(aud) this.heat=Math.min(1,this.heat+.03);
+    if(this.stars.length<900) this.stars.push({x:rand(.03,.97)*W,y:rand(.04,.78)*H,r:aud?rand(2.2,4):rand(1.2,3),p:rand(0,6),sp:rand(1.5,5),b:aud?1:0,flash:aud?1:0,gold:aud?1:0,tx:0,ty:0}); },
   next(){ if(this.step===0){ this.step=1; this.gT=0; while(this.stars.length<350) this.addStar(); this.assign(); } },
   prev(){ if(this.step===1){ this.step=0; } },
   starPts(cx,cy,R){ const pts=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5; const r=i%2?R*.42:R; pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return pts; },
@@ -2761,28 +2791,32 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기","황금별"], st
   },
   draw(t,dt){
     const e=A.env;
-    drawCover(IMG.sky,1.03+.01*Math.sin(t*.05)); shade(.25);
-    if(this.step===0){
-      const n=dt*(1+e*40); for(let i=0;i<n;i++) this.addStar();
-      if(A.hit && Math.random()<.35) this.shoot.push({x:rand(.1,.8)*W,y:rand(.05,.35)*H,l:1});
-    }
+    this.heat=Math.max(0,this.heat-dt*.04);
+    const lvl=clamp(this.stars.length/250);            // 참여 정도 = 모인 별
+    const act=Math.max(lvl,this.heat);
+    const shT=this.step===1 ? .3 : .8-.45*lvl;         // 별이 모일수록 하늘이 밝아짐
+    this.sh+=(shT-this.sh)*Math.min(1,dt*.8);
+    drawCover(IMG.sky,1.03+.01*Math.sin(t*.05)); shade(this.sh,'0,2,12');
+    if(this.step===0 && act>.2 && A.hit && Math.random()<.35*act) this.shoot.push({x:rand(.1,.8)*W,y:rand(.05,.35)*H,l:1});
     const gp = this.step===1 ? ease(clamp(this.gT/4)) : 0;
     if(this.step===1) this.gT+=dt;
+    ctx.save(); ctx.globalCompositeOperation='lighter';
     for(const s of this.stars){
       s.b=Math.min(1,s.b+dt*.8);
       let x=s.x,y=s.y; if(this.step===1){ x=lerp(s.sx,s.tx,gp); y=lerp(s.sy,s.ty,gp); }
-      const tw0=.5+.5*Math.sin(t*(s.sp||3)+s.p), tw=.25+.75*tw0*tw0;   // 더 크게 깜빡임
-      const col = gp>0 ? `255,${Math.round(lerp(245,205,gp))},${Math.round(lerp(255,90,gp))}` : '235,240,255';
-      glowDot(x,y,s.r*(3.6+e*4.5+gp*2),col,Math.min(1,s.b*tw*(.65+e*.6+gp*.4)));
-      if((s.r>2.3||s.flash>0) && tw0>.7){                                  // 십자 빛줄기(반짝!)
-        const k=(tw0-.7)/.3, L=s.r*(7+e*8)*k*(1+s.flash);
-        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1,s.b*k*.9);
-        ctx.strokeStyle=`rgba(${col},1)`; ctx.lineWidth=1.2; ctx.beginPath();
-        ctx.moveTo(x-L,y); ctx.lineTo(x+L,y); ctx.moveTo(x,y-L); ctx.lineTo(x,y+L); ctx.stroke(); ctx.restore(); }
-      if(s.flash>0){ glowDot(x,y,s.r*16*s.flash,'255,225,150',s.flash*.8); s.flash-=dt*.9; }
+      const tw0=.5+.5*Math.sin(t*(s.sp||3)*(1+act*.5)+s.p), tw=(.3-.15*act)+(.7+.15*act)*tw0*tw0;
+      const base = s.gold ? '255,214,90' : '235,240,255';
+      const col = gp>0 ? `255,${Math.round(lerp(s.gold?214:245,205,gp))},${Math.round(lerp(s.gold?90:255,90,gp))}` : base;
+      glowDot(x,y,s.r*(3.6+e*4+act*2.5+gp*2),col,Math.min(1,s.b*tw*(.6+e*.5+act*.4+gp*.4)));
+      if(gp<.5 && (s.gold||s.r>2.3||s.flash>0) && tw0>.8-.1*act){               // 십자 빛줄기
+        const k=(tw0-(.8-.1*act))/(.2+.1*act), L=s.r*(5+e*5+act*3)*k*(1+s.flash*.6);
+        ctx.globalAlpha=Math.min(1,s.b*k*.9); ctx.strokeStyle=`rgba(${col},1)`; ctx.lineWidth=1.3; ctx.beginPath();
+        ctx.moveTo(x-L,y); ctx.lineTo(x+L,y); ctx.moveTo(x,y-L); ctx.lineTo(x,y+L); ctx.stroke(); ctx.globalAlpha=1; }
+      if(s.flash>0){ glowDot(x,y,s.r*16*s.flash,'255,225,120',s.flash*.8); s.flash-=dt*.9; }
     }
+    ctx.restore();
     for(const s of this.shoot){ s.l-=dt*1.4; s.x+=dt*900; s.y+=dt*350;
-      ctx.strokeStyle=`rgba(255,255,255,${s.l})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-120,s.y-46); ctx.stroke(); }
+      ctx.strokeStyle=`rgba(255,240,180,${s.l})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-120,s.y-46); ctx.stroke(); }
     this.shoot=this.shoot.filter(s=>s.l>0);
     if(this.step===1 && this.gT>3){
       const a=clamp((this.gT-3)/2.5), pts=this.starPts(W/2,H*.45,H*.33);
@@ -2797,8 +2831,8 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기","황금별"], st
 
 /* ================= 장면 4 · 피페 「등대지기」 ================= */
 const S4 = { name:"피페 · 등대지기", steps:["등대 불빛","독주 · "+CONFIG.solo1,"독주 · "+CONFIG.solo2,"합주 · 마무리"],
-  step:0, ang:0, snow:[], spot:0, nameT:0,
-  enter(){ this.step=0; this.ang=0; this.spot=0; this.snow=[]; for(let i=0;i<160;i++) this.snow.push(this.mk(true)); setCaption("등대지기","1학년 전체 피페 연주","serif"); },
+  step:0, ang:0, snow:[], spot:0, nameT:0, fw:makeFloat(),
+  enter(){ this.fw.reset(); this.step=0; this.ang=0; this.spot=0; this.snow=[]; for(let i=0;i<160;i++) this.snow.push(this.mk(true)); setCaption("등대지기","1학년 전체 피페 연주","serif"); },
   mk(any){ return {x:rand(0,W),y:any?rand(0,H):-10,v:rand(25,70),r:rand(1,3.2),p:rand(0,6)}; },
   next(){ if(this.step<3){ this.step++; this.nameT=0; } },
   prev(){ if(this.step>0){ this.step--; this.nameT=0; } },
@@ -2850,16 +2884,17 @@ const S4 = { name:"피페 · 등대지기", steps:["등대 불빛","독주 · "+
     if(this.step===3){ this.nameT+=dt; const a=clamp(this.nameT/2)*clamp(1-(this.nameT-8)/2);
       if(a>0){ ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=16;
         ctx.font=`bold ${Math.round(H*.06)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('1학년이 함께 밝히는 등대',W*.4,H*.86); ctx.restore(); } }
+    this.fw.draw(t,dt,{x0:.1,x1:.62,y0:.45,y1:.85});
   }
 };
 
-/* ================= 장면 5 · 난타 「KOP팝」 ================= */
-const S5 = { name:"난타 · KOP팝", steps:["난타 비트","함성 게이지"], step:0, rings:[], flash:0, grid:0, gauge:0, done:false, fw:[], hue:300,
-  enter(){ this.step=0; this.rings=[]; this.fw=[]; this.gauge=0; this.done=false; setCaption("KOP팝","난타동아리"); },
+/* ================= 장면 5 · 난타 「칼의 울음」 ================= */
+const S5 = { name:"난타 · 칼의 울음", steps:["난타 비트","함성 게이지"], step:0, fw:makeFloat(), rings:[], flash:0, grid:0, gauge:0, done:false, fwk:[], hue:300,
+  enter(){ this.step=0; this.rings=[]; this.fwk=[]; this.fw.reset(); this.gauge=0; this.done=false; setCaption("칼의 울음","난타동아리"); },
   next(){ if(this.step===0){ this.step=1; this.gauge=0; this.done=false; } },
   prev(){ if(this.step===1) this.step=0; },
   burst(x,y,hue){ this.rings.push({x,y,r:10,l:1,h:hue}); },
-  firework(){ const x=rand(.15,.85)*W,y=rand(.15,.5)*H,h=rand(0,360); for(let i=0;i<60;i++){ const a=rand(0,Math.PI*2),v=rand(150,520); this.fw.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h}); } },
+  firework(){ const x=rand(.15,.85)*W,y=rand(.15,.5)*H,h=rand(0,360); for(let i=0;i<60;i++){ const a=rand(0,Math.PI*2),v=rand(150,520); this.fwk.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h}); } },
   draw(t,dt){
     const e=A.env;
     const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#07010f'); bg.addColorStop(1,'#1a0530'); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
@@ -2887,6 +2922,7 @@ const S5 = { name:"난타 · KOP팝", steps:["난타 비트","함성 게이지"]
     }
     ctx.shadowBlur=0;
     if(this.flash>0){ shade(this.flash,'255,255,255'); this.flash-=dt*2; }
+    this.fw.draw(t,dt,{y0:.3,y1:.6});
     if(this.step===1) this.drawGauge(t,dt);
   },
   drawGauge(t,dt){
@@ -2901,48 +2937,131 @@ const S5 = { name:"난타 · KOP팝", steps:["난타 비트","함성 게이지"]
     ctx.fillStyle=g; ctx.shadowColor='#e879f9'; ctx.shadowBlur=30; ctx.fillRect(gx+4,gy+4,(gw-8)*this.gauge,gh-8);
     ctx.shadowBlur=0; ctx.font=`bold ${Math.round(H*.035)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#fff';
     ctx.fillText(Math.round(this.gauge*100)+'%',W/2,gy+gh+H*.05); ctx.restore();
-    for(const p of this.fw){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=250*dt; p.vx*=.985; p.l-=dt*.8; glowDot(p.x,p.y,7,`${hsl2rgb(p.h)}`,p.l); }
-    this.fw=this.fw.filter(p=>p.l>0);
+    for(const p of this.fwk){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=250*dt; p.vx*=.985; p.l-=dt*.8; glowDot(p.x,p.y,7,`${hsl2rgb(p.h)}`,p.l); }
+    this.fwk=this.fwk.filter(p=>p.l>0);
   }
 };
+/* ================= 장면 8 · 연극 「변학도의 생일잔치」 ================= */
+const S8 = { name:"연극 · 변학도의 생일잔치", steps:["잔치 마당","암행어사 출두!"], step:0, lan:[], bits:[], fT:0, shake:0,
+  enter(){ this.step=0; this.fT=0; this.bits=[]; this.lan=[]; for(let i=0;i<7;i++) this.lan.push({u:(i+.5)/7,p:rand(0,6),len:rand(.1,.2)});
+    setCaption("변학도의 생일잔치","연극동아리","serif"); },
+  next(){ if(this.step===0){ this.step=1; this.fT=0; this.shake=1; for(let i=0;i<160;i++) this.bit(true); } },
+  prev(){ if(this.step===1){ this.step=0; } },
+  bit(big){ const a=rand(0,Math.PI*2), v=big?rand(200,900):rand(30,90);
+    this.bits.push({x:big?W/2:rand(0,W),y:big?H*.45:-20,vx:big?Math.cos(a)*v:rand(-20,20),vy:big?Math.sin(a)*v:v,r:rand(4,9),c:['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#f72585'][Math.floor(rand(0,5))],l:big?rand(2,4):9,rot:rand(0,6)}); },
+  lantern(x,y,s,e){
+    glowDot(x,y+s*.9,s*(2.2+e*1.5),'255,170,90',.35+e*.35);
+    ctx.save(); ctx.translate(x,y);
+    ctx.strokeStyle='#d4a63a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-H); ctx.lineTo(0,0); ctx.stroke();
+    ctx.fillStyle='#d4a63a'; ctx.fillRect(-s*.45,0,s*.9,s*.18);
+    ctx.fillStyle='#c1121f'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.18,s*1.2,s*.75,[s*.3,s*.3,0,0]); ctx.fill();
+    ctx.fillStyle='#1d4e9e'; ctx.beginPath(); ctx.roundRect(-s*.6,s*.93,s*1.2,s*.75,[0,0,s*.3,s*.3]); ctx.fill();
+    ctx.fillStyle=`rgba(255,220,150,${.25+e*.4})`; ctx.fillRect(-s*.6,s*.18,s*1.2,s*1.5);
+    ctx.fillStyle='#d4a63a'; ctx.fillRect(-s*.45,s*1.68,s*.9,s*.16);
+    ctx.strokeStyle='#ff4d6d'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,s*1.84); ctx.lineTo(0,s*2.5); ctx.stroke();
+    ctx.restore(); },
+  draw(t,dt){
+    const e=A.env;
+    let ox=0, oy=0; if(this.shake>0){ ox=rand(-1,1)*this.shake*18; oy=rand(-1,1)*this.shake*12; this.shake-=dt*1.2; }
+    ctx.save(); ctx.translate(ox,oy);
+    const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#3a0a14'); bg.addColorStop(.7,'#1a0408'); bg.addColorStop(1,'#120305'); ctx.fillStyle=bg; ctx.fillRect(-30,-30,W+60,H+60);
+    // 마루
+    const fy=H*.74; const fl=ctx.createLinearGradient(0,fy,0,H); fl.addColorStop(0,'#6b3a1c'); fl.addColorStop(1,'#2e1608'); ctx.fillStyle=fl; ctx.fillRect(-30,fy,W+60,H-fy+30);
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2; for(let i=0;i<6;i++){ const y=fy+(H-fy)*Math.pow((i+1)/6,1.6); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    // 가운데 壽 (생일)
+    ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.globalAlpha=.16+e*.18; ctx.fillStyle='#ffd166'; ctx.shadowColor='#ffb703'; ctx.shadowBlur=40;
+    ctx.font=`bold ${Math.round(H*.42)}px "Nanum Myeongjo","Batang","Noto Serif KR",serif`; ctx.fillText('壽',W/2,H*.47); ctx.restore();
+    // 단청 띠
+    const bh=H*.07, cols=['#1f6f5c','#c1121f','#1d4e9e','#e9b949','#1f6f5c','#7b2cbf'];
+    for(let i=0;i*bh*1.2<W;i++){ ctx.fillStyle=cols[i%cols.length]; ctx.fillRect(i*bh*1.2,0,bh*1.2,bh); ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(i*bh*1.2+bh*.6,bh*.5,bh*.22,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle='#e9b949'; ctx.fillRect(0,bh,W,H*.008);
+    // 청사초롱
+    const sw=this.step===1 && this.fT<3 ? 1.5 : .25+e*.5;
+    for(const L of this.lan){ const x=L.u*W+Math.sin(t*1.1+L.p)*W*.008*sw*3, y=bh+H*L.len; this.lantern(x,y,H*.045,e); }
+    // 꽃가루
+    if(this.bits.length<300 && Math.random()<dt*(2+e*12+(A.hit?20:0))) this.bit(false);
+    for(const b of this.bits){ b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.l<9){ b.vy+=300*dt; b.vx*=.99; } b.l-=dt; b.rot+=dt*4;
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot); ctx.globalAlpha=clamp(b.l); ctx.fillStyle=b.c; ctx.fillRect(-b.r/2,-b.r/4,b.r,b.r/2); ctx.restore(); }
+    this.bits=this.bits.filter(b=>b.l>0 && b.y<H+30);
+    // 암행어사 출두!
+    if(this.step===1){ this.fT+=dt;
+      if(this.fT<.5) shade(1-this.fT*2,'255,255,255');
+      const a=clamp((this.fT-.2)/.4), sc=1+Math.max(0,.6-this.fT)*1.2;
+      ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*.42); ctx.scale(sc,sc);
+      // 마패
+      const R=H*.11; const mg=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R); mg.addColorStop(0,'#f6d77a'); mg.addColorStop(1,'#8a5a14');
+      ctx.fillStyle=mg; ctx.shadowColor='rgba(255,210,90,.9)'; ctx.shadowBlur=40; ctx.beginPath(); ctx.arc(0,-H*.12,R,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0; ctx.fillStyle='#5a3606'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`bold ${Math.round(R*.55)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('馬牌',0,-H*.12);
+      ctx.font=`900 ${Math.round(H*.13)}px "Nanum Myeongjo","Batang","Noto Serif KR",serif`;
+      ctx.lineWidth=H*.016; ctx.strokeStyle='#2b0006'; ctx.strokeText('암행어사 출두요!',0,H*.12);
+      ctx.fillStyle='#ffd166'; ctx.shadowColor='#ff4d00'; ctx.shadowBlur=30; ctx.fillText('암행어사 출두요!',0,H*.12);
+      ctx.restore(); }
+    ctx.restore();
+  }
+};
+
+/* ================= 장면 9 · 특별출연 교장선생님 색소폰 ================= */
+const S9 = { name:"특별출연 · 교장선생님 색소폰", steps:["별빛 같은 나의 사랑아","붉은 노을"], step:0, fade:1, notes:[], stars:[], fw:makeFloat(),
+  enter(){ this.step=0; this.fade=1; this.notes=[]; this.fw.reset(); this.stars=[]; for(let i=0;i<140;i++) this.stars.push({x:rand(0,1),y:rand(0,.7),r:rand(.8,2.6),p:rand(0,6),sp:rand(1,3)});
+    setCaption("별빛 같은 나의 사랑아","특별출연 · 교장선생님 색소폰","serif"); },
+  next(){ if(this.step===0){ this.step=1; this.fade=0; setCaption("붉은 노을","특별출연 · 교장선생님 색소폰","serif"); } },
+  prev(){ if(this.step===1){ this.step=0; this.fade=1; setCaption("별빛 같은 나의 사랑아","특별출연 · 교장선생님 색소폰","serif"); } },
+  ribbon(t,e,y,amp,col,w,ph){ ctx.beginPath(); for(let i=0;i<=120;i++){ const u=i/120, x=u*W; const yy=y+Math.sin(u*7+t*1.3+ph)*amp*(.3+e)+Math.sin(u*17-t*2+ph)*amp*.25*e; i?ctx.lineTo(x,yy):ctx.moveTo(x,yy); }
+    ctx.strokeStyle=col; ctx.lineWidth=w; ctx.stroke(); },
+  draw(t,dt){
+    const e=A.env;
+    if(this.step===1) this.fade=Math.min(1,this.fade+dt/3);
+    const night = this.step===0 ? 1 : 1-ease(this.fade);
+    if(night>0){ drawCover(IMG.sky,1.03,night); shade(.35*night,'0,2,15'); }
+    if(night<1){ drawCover(IMG.sunset,1.03+.02*Math.sin(t*.07),1-night); shade(.15*(1-night),'60,0,0');
+      glowDot(W/2,H*.6,H*(.35+e*.2),'255,90,40',(1-night)*(.35+e*.35)); }
+    // 반짝이는 별 (별빛 같은 나의 사랑아)
+    if(night>0){ for(const s of this.stars){ const tw=.5+.5*Math.sin(t*s.sp+s.p); glowDot(s.x*W,s.y*H,s.r*(3+e*4),'255,240,200',night*tw*tw*(.6+e*.4)); } }
+    // 색소폰 소리 물결
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=20;
+    const c1 = night>.5 ? 'rgba(255,215,120,.55)' : 'rgba(255,120,60,.55)', c2 = night>.5 ? 'rgba(180,200,255,.35)' : 'rgba(255,200,90,.35)';
+    ctx.shadowColor=c1; this.ribbon(t,e,H*.78,H*.06,c1,3+e*4,0); this.ribbon(t,e,H*.82,H*.05,c2,2+e*3,2); this.ribbon(t,e,H*.74,H*.04,c2,1.5+e*2,4);
+    ctx.restore();
+    // 음표
+    if((A.hit || Math.random()<dt*1.5) && this.notes.length<60) this.notes.push({x:rand(.2,.8)*W,y:H*.8,vy:rand(40,90),l:rand(3,5),age:0,s:rand(.8,1.4),ch:['♪','♫','♩'][Math.floor(rand(0,3))],p:rand(0,6)});
+    ctx.save(); ctx.textAlign='center';
+    for(const n of this.notes){ n.age+=dt; n.y-=n.vy*dt; const a=Math.sin(clamp(n.age/n.l)*Math.PI);
+      ctx.globalAlpha=a*.85; ctx.fillStyle=night>.5?'#ffe7a3':'#ffd0a0'; ctx.shadowColor='rgba(255,200,120,.9)'; ctx.shadowBlur=14;
+      ctx.font=`${Math.round(H*.05*n.s)}px serif`; ctx.fillText(n.ch,n.x+Math.sin(t*2+n.p)*20,n.y); }
+    ctx.restore(); this.notes=this.notes.filter(n=>n.age<n.l);
+    this.fw.draw(t,dt,{y0:.4,y1:.7});
+  }
+};
+
 /* ================= 장면 6 · 엔딩 ================= */
 // ✏️ 공연 순서 (순서 화면과 엔딩 크레딧이 모두 이 목록을 써요)
 //   scene: 영상 장면 번호가 있는 순서는 순서 화면에서 Enter를 누르면 그 장면으로 넘어가요
 const PROGRAM = [
-  {part:"오프닝", team:"연극", songs:"생일잔치"},
+  {part:"오프닝", team:"연극동아리", songs:"변학도의 생일잔치", scene:8},
   {part:"오프닝", team:"오케스트라", songs:"고장난 시계, 썸머", scene:1},
-  {part:"1부", team:"1학년 6반", songs:"오늘부터 우리는, 텔미"},
-  {part:"1부", team:"1학년 3반", songs:"예스오예스, Ode to love, Steady"},
-  {part:"1부", team:"1학년 2반", songs:"키싱유, 치얼업"},
-  {part:"1부", team:"1학년 5반", songs:"왓이즈러브, PIVA, 하늘 땅 별땅, 오엠쥐"},
+  {part:"1부", team:"3학년 3반", songs:"하트쉐이크, 샤워, 카탈레나"},
+  {part:"1부", team:"3학년 4반", songs:"NO Doubt, 수중발레, 강남스타일"},
+  {part:"1부", team:"3학년 7반", songs:"레몬탱, 캔디"},
+  {part:"1부", team:"3학년 9반", songs:"따르릉, 한잔해, 내 얘길 들어봐, 댄스 더 나잇 어웨이"},
   {part:"1부", team:"해금동아리", songs:"인연", scene:2},
-  {part:"1부", team:"1학년 1반", songs:"머스트해브 러브, 풍선, 예스터데이"},
-  {part:"1부", team:"1학년 8반", songs:"바나나차차"},
-  {part:"1부", team:"1학년 7반", songs:"붐바스틱"},
-  {part:"1부", team:"1학년 4반", songs:"Gee"},
-  {part:"1부", team:"도움반 댄스", songs:"파이팅 해야지 리믹스"},
+  {part:"1부", team:"1학년 전체 피페 연주", songs:"등대지기", scene:4},
+  {part:"1부", team:"3학년 1반", songs:"오토바이, 라면 먹고 갈래, 사랑스러워"},
+  {part:"1부", team:"3학년 6반", songs:"소원을 말해봐, 왓이즈러브, 아사이"},
+  {part:"1부", team:"3학년 5반", songs:"미리 메리 크리스마스, 캐치캐치, 프리티걸"},
+  {part:"1부", team:"3학년 8반", songs:"노바디, Gee, love119"},
+  {part:"1부", team:"3학년 2반", songs:"낙낙, 써니"},
   {part:"2부", team:"합창동아리", songs:"황금별", scene:3},
+  {part:"2부", team:"도움반 댄스", songs:"파이팅 해야지, 음악의 신"},
+  {part:"2부", team:"난타동아리", songs:"칼의 울음", scene:5},
   {part:"2부", team:"2학년 3반", songs:"하트쉐이커"},
-  {part:"2부", team:"2학년 8반", songs:"나야나"},
+  {part:"2부", team:"2학년 8반", songs:"키싱유, 행복"},
   {part:"2부", team:"2학년 5반", songs:"머스트해브 러브, 시그널"},
-  {part:"2부", team:"2학년 1반", songs:"더보이즈 화이트"},
-  {part:"2부", team:"1학년 전체 피페 연주", songs:"등대지기", scene:4},
-  {part:"2부", team:"2학년 4반", songs:"트와이스"},
-  {part:"2부", team:"2학년 2반", songs:"요거트쉐이크, 허그"},
-  {part:"2부", team:"2학년 6반", songs:"풍선"},
-  {part:"2부", team:"2학년 7반", songs:"상상더하기, 프리티걸"},
-  {part:"3부", team:"난타동아리", songs:"KOP팝", scene:5},
-  {part:"3부", team:"3학년 3반", songs:"아츄, 샤워, 카탈레나"},
-  {part:"3부", team:"3학년 4반", songs:"강남스타일, 수중발레, NO Doubt"},
-  {part:"3부", team:"3학년 7반", songs:"레몬탱, 치얼업"},
-  {part:"3부", team:"3학년 9반", songs:"따르릉, 한잔해, 내 얘길 들어봐, 누난 너무 예뻐, 하트쉐이커"},
-  {part:"3부", team:"3학년 1반", songs:"사랑스러워, 뉴페이스, 어이, 캔디"},
-  {part:"3부", team:"3학년 댄스", songs:"터치마바레, 레드레드, 마지막처럼"},
-  {part:"3부", team:"3학년 6반", songs:"소원을 말해봐, 왓이즈러브, 아사이"},
-  {part:"3부", team:"3학년 5반", songs:"싸인, 헐, 프리티걸, 좋습니다"},
-  {part:"3부", team:"3학년 8반", songs:"Gee, love119, 꿈빛 파티시엘"},
-  {part:"3부", team:"3학년 2반", songs:"낙낙, 써니"},
-  {part:"3부", team:"특별 출연", songs:""}
+  {part:"2부", team:"2학년 6반", songs:"러브송"},
+  {part:"2부", team:"댄스", songs:"텐미닛, 레모네이드, 마지막처럼"},
+  {part:"2부", team:"1학년 6반", songs:"머스트해브 러브, 헐"},
+  {part:"2부", team:"1학년 2반", songs:"치얼업, 올 아이 원트 포 크리스마스"},
+  {part:"2부", team:"1학년 8반", songs:"행복, 예쁘다"},
+  {part:"특별 출연", team:"교장선생님 색소폰", songs:"별빛 같은 나의 사랑아, 붉은 노을", scene:9}
 ];
 const CREDITS = (()=>{ const out=[]; let last="";
   for(const p of PROGRAM){ if(p.part!==last){ out.push("#"+p.part); last=p.part; } out.push(p.songs? p.team+" · "+p.songs : p.team); }
@@ -3051,7 +3170,7 @@ const S6 = { name:"엔딩", steps:["엔딩 크레딧","감사 인사"], step:0, 
 function hsl2rgb(h){ h=(h%360)/60; const x=1-Math.abs(h%2-1); const m=[[1,x,0],[x,1,0],[0,1,x],[0,x,1],[x,0,1],[1,0,x]][Math.floor(h)%6]; return m.map(v=>Math.round(80+v*175)).join(','); }
 
 /* ================= 객석 QR 참여 ================= */
-const P = { db:null, online:false, offset:0, err:"", state:"", words:0, stars:0, sim:false, qrOn:false, qrAutoT:0 };
+const P = { wordArr:[], wordSet:'', db:null, online:false, offset:0, err:"", state:"", words:0, stars:0, sim:false, qrOn:false, qrAutoT:0 };
 function initParticipation(){
   const f=CONFIG.firebase||{};
   if(!f.projectId || !f.apiKey){ P.err="Firebase 설정 전 · T 키로 가상 관객 테스트"; return; }
@@ -3064,25 +3183,32 @@ function initParticipation(){
     P.db.collection('roseon_stars').where('t','>=',since).onSnapshot(qs=>qs.docChanges().forEach(c=>{ if(c.type==='added') onStars(c.doc.data().n); }),e=>{ P.err="별 받기 오류: "+e.message; });
   }catch(e){ P.err="Firebase 연결 실패: "+e.message; }
 }
-function onWord(i){ if(typeof i!=='number'||!CONFIG.words[i]) return; P.words++; if(cur===1 && S1.step>=1) S1.addWord(CONFIG.words[i]); }
+// 휴대폰으로 보내는 목록: 맨 앞 "#제목" + 장면 키워드 + 응원글 (휴대폰은 이 목록의 번호를 보냄)
+function wordArrOf(set){ const w=CONFIG.wordSets[set]; return w ? ['#'+w.title, ...w.words, ...CONFIG.cheers] : []; }
+function wordTarget(){ if(cur===1 && S1.step>=1) return S1.fw; if(cur===4) return S4.fw; if(cur===5) return S5.fw; if(cur===9) return S9.fw; return null; }
+function onWord(i){ const w=P.wordArr[i]; if(typeof i!=='number'||!w||w[0]==='#') return; P.words++; const f=wordTarget(); if(f) f.add(w); }
 function onStars(n){ n=Math.min(30,Math.max(0,n|0)); P.stars+=n; if(cur===3 && S3.step===0) for(let k=0;k<n;k++) S3.addStar(true); }
 function audienceState(){
-  if(cur===1 && S1.step>=1) return 'summer';
-  if(cur===3) return S3.step===0 ? 'star' : 'stardone';
-  if(cur===6) return 'end';
-  return 'wait';
+  if(cur===1 && S1.step>=1) return ['summer','summer'];
+  if(cur===4) return ['summer','lighthouse'];
+  if(cur===5) return ['summer','nanta'];
+  if(cur===9) return ['summer','sax'];
+  if(cur===3) return [S3.step===0 ? 'star' : 'stardone',''];
+  if(cur===6) return ['end',''];
+  return ['wait',''];
 }
 function syncState(dt){
-  const st=audienceState();
-  let nowItem=null; if(cur===7) nowItem=PROGRAM[S7.idx]; else if(cur>=1&&cur<=5) nowItem=PROGRAM.find(p=>p.scene===cur);
+  const [st,set]=audienceState();
+  let nowItem=null; if(cur===7) nowItem=PROGRAM[S7.idx]; else if(isVid(cur)) nowItem=PROGRAM.find(p=>p.scene===cur);
   const now=nowItem? nowItem.team+(nowItem.songs?' · '+nowItem.songs:'') : '';
-  if(st+'|'+now!==P.stateKey){
-    const changed=st!==P.state; P.state=st; P.stateKey=st+'|'+now;
-    if(P.db) P.stateRef.set({scene:st, words:CONFIG.words, now}).catch(e=>{ P.err="상태 저장 실패: "+e.message; });
+  if(st+'|'+set+'|'+now!==P.stateKey){
+    const changed=(st+set)!==(P.state+P.wordSet); P.state=st; P.wordSet=set; P.stateKey=st+'|'+set+'|'+now;
+    P.wordArr=wordArrOf(set);
+    if(P.db) P.stateRef.set({scene:st, words:P.wordArr, now}).catch(e=>{ P.err="상태 저장 실패: "+e.message; });
     if(changed && (st==='summer'||st==='star')) P.qrAutoT=25;   // 참여 순서가 되면 QR을 25초 자동 표시
   }
   if(P.qrAutoT>0) P.qrAutoT-=dt;
-  if(P.sim && Math.random()<dt*4){ if(st==='summer') onWord(Math.floor(rand(0,CONFIG.words.length))); else if(st==='star') onStars(1+Math.floor(rand(0,4))); }
+  if(P.sim && Math.random()<dt*4){ if(st==='summer') onWord(1+Math.floor(rand(0,P.wordArr.length-1))); else if(st==='star') onStars(1+Math.floor(rand(0,4))); }
 }
 const qrBox=document.getElementById('qr');
 function buildQR(){
@@ -3101,11 +3227,12 @@ function drawQR(){
 }
 
 /* ================= 진행 ================= */
-const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7];
+const SCENES=[S0,S1,S2,S3,S4,S5,S6,S7,S8,S9];
+const VID=[1,2,3,4,5,8,9]; const isVid=i=>VID.includes(i);
 let cur=0, black=0, blackTarget=0, enterFade=1, started=false, hudOn=true, last=performance.now(), T=0;
 function go(i){
-  if(i===7 && cur>=1 && cur<=5){ const k=PROGRAM.findIndex(p=>p.scene===cur); if(k>=0 && S7.idx<=k) S7.idx=Math.min(PROGRAM.length-1,k+1); }
-  if(i>=1 && i<=5){ const k=progIdxOfScene(i); if(k>=0) S7.idx=k; }
+  if(i===7 && isVid(cur)){ const k=PROGRAM.findIndex(p=>p.scene===cur); if(k>=0 && S7.idx<=k) S7.idx=Math.min(PROGRAM.length-1,k+1); }
+  if(isVid(i)){ const k=progIdxOfScene(i); if(k>=0) S7.idx=k; }
   cur=i; SCENES[i].enter(); enterFade=1; }
 // ▶ 공연 흐름: → 하나로 프로그램 순서대로 (영상 무대는 그 장면으로, 끝나면 다음 순서로)
 function progIdxOfScene(s){ return PROGRAM.findIndex(p=>p.scene===s); }
@@ -3115,19 +3242,19 @@ function showNext(){
   const s=SCENES[cur];
   if(cur===0){ enterItem(S7.idx); return; }
   if(cur===7){ if(S7.idx<PROGRAM.length-1) enterItem(S7.idx+1); else go(6); return; }
-  if(cur>=1 && cur<=5){ if(curStep()<s.steps.length-1){ s.next(); return; }
+  if(isVid(cur)){ if(curStep()<s.steps.length-1){ s.next(); return; }
     const k=progIdxOfScene(cur); if(k<PROGRAM.length-1) enterItem(k+1); else go(6); return; }
   s.next&&s.next();
 }
 function showPrev(){
   const s=SCENES[cur];
   if(cur===7){ if(S7.idx>0) enterItem(S7.idx-1); return; }
-  if(cur>=1 && cur<=5){ if(curStep()>0){ s.prev(); return; } const k=progIdxOfScene(cur); if(k>0) enterItem(k-1); return; }
+  if(isVid(cur)){ if(curStep()>0){ s.prev(); return; } const k=progIdxOfScene(cur); if(k>0) enterItem(k-1); return; }
   s.prev&&s.prev();
 }
 function nextLabel(){
   if(cur===0) return PROGRAM[S7.idx].team;
-  let k = cur===7 ? S7.idx : (cur>=1&&cur<=5 ? progIdxOfScene(cur) : -1);
+  let k = cur===7 ? S7.idx : (isVid(cur) ? progIdxOfScene(cur) : -1);
   if(k<0) return '';
   const n=PROGRAM[k+1]; return n ? n.team+(n.scene?' (영상 무대 ▶ '+n.scene+'번)':'') : '엔딩';
 }
@@ -3136,7 +3263,7 @@ function curStep(){ const s=SCENES[cur]; return s.step||0; }
 window.addEventListener('keydown',ev=>{
   if(!started) return;
   const k=ev.key;
-  if(k>='0'&&k<='7'){ go(+k); }
+  if(k>='0'&&k<='9'){ go(+k); }
   else if(k==='p'||k==='P'){ go(7); }
   else if(k==='Enter' && cur===7){ const sc=PROGRAM[S7.idx].scene; if(sc) go(sc); }
   else if(k==='ArrowRight'||k==='PageDown'){ showNext(); }
@@ -3153,7 +3280,7 @@ window.addEventListener('keydown',ev=>{
   else if(k===']'){ A.gain*=1.25; }
   else if(k==='['){ A.gain/=1.25; }
   else if(k===' '){ ev.preventDefault(); A.hit=true; A.forceHit=true;
-    if(cur===3 && S3.step===0) for(let i=0;i<15;i++) S3.addStar();
+    if(cur===3 && S3.step===0) for(let i=0;i<15;i++) S3.addStar(true);
     if(cur===5 && S5.step===1) S5.gauge=clamp(S5.gauge+.06); }
 });
 
@@ -3177,11 +3304,11 @@ function drawHUD(){
    (A.err?`<div class="warn">${A.err}</div>`:'')+
    (promoErr?`<div class="warn">${promoErr}</div>`:'')+
    `<div style="margin-top:4px">객석 참여 ${P.db?(P.online?'<span style="color:#86efac">연결됨</span>':'<span class="warn">연결 끊김</span>'):'<span style="color:#999">꺼짐</span>'}`+
-   ` · 휴대폰 화면: <b>${({wait:'대기',summer:'단어 고르기',star:'별 보내기',stardone:'황금별 완성',end:'감사 인사'})[P.state]||'-'}</b><br>받은 단어 ${P.words} · 받은 별 ${P.stars}${P.sim?' · <span style="color:#f9a8d4">가상 관객 테스트 중</span>':''}</div>`+
+   ` · 휴대폰 화면: <b>${({wait:'대기',summer:'키워드 고르기',star:'별 보내기',stardone:'황금별 완성',end:'감사 인사'})[P.state]||'-'}</b><br>받은 단어 ${P.words} · 받은 별 ${P.stars}${P.sim?' · <span style="color:#f9a8d4">가상 관객 테스트 중</span>':''}</div>`+
    (P.err?`<div class="warn">${P.err}</div>`:'')+
    (promo.style.display!=='none'?'<div style="color:#f9a8d4">▶ 홍보영상 재생 중 (V로 닫기)</div>':'')+
    (black>.5?'<div class="warn">● 암전 중 (B로 해제)</div>':'')+
-   `<div class="keys">0 대기 · 1 오케 · 2 해금 · 3 합창 · 4 등대지기 · 5 난타 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
+   `<div class="keys">0 대기 · 8 연극 · 1 오케 · 2 해금 · 4 등대지기 · 3 합창 · 5 난타 · 9 특별출연 · 6 엔딩 · <b>7 순서</b><br>→ 다음 단계 · ← 이전 · B 암전 · F 전체화면<br>[ ] 감도 · Space 수동 효과 · D 연습 모드<br>Q QR 보이기 · T 가상 관객 · H 이 창 숨기기<br><b>G 조작방법 전체 보기</b></div>`;
 }
 
 function loop(now){
