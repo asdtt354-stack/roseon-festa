@@ -2833,12 +2833,23 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기 (학생 참여)",
       ctx.strokeStyle=`rgba(255,240,180,${s.l})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-120,s.y-46); ctx.stroke(); }
     this.shoot=this.shoot.filter(s=>s.l>0);
     if(this.step===1 && this.gT>3){
-      const a=clamp((this.gT-3)/2.5), pts=this.starPts(W/2,H*.34,H*.26);
-      ctx.save(); ctx.globalAlpha=a*(.55+e*.3);
-      const g=ctx.createRadialGradient(W/2,H*.34,0,W/2,H*.34,H*.29); g.addColorStop(0,'#fff6c8'); g.addColorStop(.5,'#ffd34d'); g.addColorStop(1,'#e09b0f');
+      // 큰 황금별: 멀리서 작게 시작해 관객 쪽으로 다가오듯 커짐 (살짝 넘쳤다가 자리 잡기)
+      const tt=this.gT-3, u=clamp(tt/2.6), cx=W/2, cy=H*.34;
+      const back=1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2), k=(.1+1.02*back)*(1+.02*Math.sin(t*2.2)), a=clamp(tt/.7);
+      shade(.35*clamp(tt/1.5),'0,2,12');                                             // 하늘을 더 어둡게 → 별이 앞으로 나와 보임
+      ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.translate(cx,cy); ctx.rotate(t*.2);   // 뒤에서 퍼지는 금빛 줄기
+      ctx.fillStyle=`rgba(255,205,80,${.14*u})`;
+      for(let i=0;i<12;i++){ ctx.rotate(Math.PI/6); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W*.9,-W*.05*k); ctx.lineTo(W*.9,W*.05*k); ctx.fill(); }
+      ctx.restore();
+      const rr=(tt-1.7)/1.1; if(rr>0 && rr<1){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=`rgba(255,245,200,${(1-rr)*.85})`; ctx.lineWidth=H*.012*(1-rr)+2;
+        ctx.beginPath(); ctx.arc(cx,cy,H*(.22+rr*.6),0,Math.PI*2); ctx.stroke(); ctx.restore(); }
+      glowDot(cx,cy,H*(.5+e*.2)*k,'255,215,100',a*.35);
+      const R=H*.26*k, pts=this.starPts(cx,cy,R);
+      ctx.save(); ctx.globalAlpha=a*(.9+e*.1);
+      const g=ctx.createRadialGradient(cx-R*.15,cy-R*.2,0,cx,cy,R*1.1); g.addColorStop(0,'#fffbe0'); g.addColorStop(.45,'#ffd94d'); g.addColorStop(1,'#e09b0f');
       ctx.fillStyle=g; ctx.shadowColor='#ffcc33'; ctx.shadowBlur=60+e*80;
-      ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fill(); ctx.restore();
-      glowDot(W/2,H*.34,H*(.5+e*.2),'255,215,100',a*.3);
+      ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,250,220,.9)'; ctx.lineWidth=R*.025; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
     }
   }
 };
