@@ -2437,6 +2437,9 @@ const CONFIG = {
                   words:["두근두근","쿵쾅쿵쾅","신난다!","에너지 폭발","심장이 뛰어","불꽃 무대"] },
     dance:      { title:"💃 댄스 무대에 보내는 응원",
                   words:["춤신춤왕!","무대 찢었다!","앵콜! 앵콜!","멋짐 폭발","심쿵!","칼군무 최고"] },
+    dance2:     { title:"💛 친구들에게 보내는 응원",       // 도움반 댄스 전용 (공통 응원글 대신 아래 말만 나옴)
+                  words:["너희가 최고야!","정말 멋져!","함께라서 좋아","끝까지 응원해","빛나는 무대"],
+                  cheers:["잘하고 있어!","용기 최고!","우리 모두 친구","사랑해 친구들","최고의 무대!","박수 짝짝짝","앵콜! 앵콜!"] },
     sax:        { title:"🎷 교장선생님께 보내는 한마디",
                   words:["교장선생님 최고!","감동이에요","멋져요 교장선생님","사랑해요","앵콜! 앵콜!"] }
   },
@@ -3321,7 +3324,7 @@ function initParticipation(){
   }catch(e){ P.err="Firebase 연결 실패: "+e.message; }
 }
 // 휴대폰으로 보내는 목록: 맨 앞 "#제목" + 장면 키워드 + 응원글 (휴대폰은 이 목록의 번호를 보냄)
-function wordArrOf(set){ if(set==='glow') return ['#glow']; const w=CONFIG.wordSets[set]; return w ? ['#'+w.title, ...w.words, ...CONFIG.cheers] : []; }
+function wordArrOf(set){ if(set==='glow') return ['#glow']; const w=CONFIG.wordSets[set]; return w ? ['#'+w.title, ...w.words, ...(w.cheers||CONFIG.cheers)] : []; }
 function wordTarget(){ if(cur===1 && S1.step>=1) return S1.fw; if(cur===4) return S4.fw; if(cur===5) return S5.fw; if(cur===9) return S9.fw; if(cur===10) return S10.fw; return null; }
 function onWord(i){ const w=P.wordArr[i]; if(typeof i!=='number'||!w||w[0]==='#') return; P.words++; const f=wordTarget(); if(f) f.add(w); }
 function onStars(n){ n=Math.min(30,Math.max(0,n|0)); P.stars+=n; if(cur===3 && S3.step===0) for(let k=0;k<n;k++) S3.addStar(true); }
@@ -3330,7 +3333,7 @@ function audienceState(){
   if(cur===4) return ['summer','lighthouse'];
   if(cur===5) return ['summer','nanta'];
   if(cur===9) return ['summer','sax'];
-  if(cur===10) return ['summer','dance'];
+  if(cur===10) return ['summer', S10.mode==='pop' ? 'dance2' : 'dance'];
   if(cur===2) return ['wait','glow'];          // 해금 「인연」: 휴대폰 붉은 불빛
   if(cur===3) return [S3.step===0 ? 'star' : 'stardone',''];
   if(cur===6) return ['end',''];
