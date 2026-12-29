@@ -2546,7 +2546,7 @@ function makeFloat(){ return { list:[], queue:[], ci:0,
   reset(){ this.list=[]; this.queue=[]; },
   add(w){ if(this.queue.length<80) this.queue.push(w); },
   draw(t,dt,o={}){
-    const x0=o.x0??.08, x1=o.x1??.92, y0=o.y0??.55, y1=o.y1??.9;
+    const x0=o.x0??.08, x1=o.x1??.92, y0=o.y0??.3, y1=o.y1??.55;
     if(this.queue.length && this.list.length<36 && Math.random()<dt*6){
       const w=this.queue.shift(); this.list.push({w,x:rand(x0,x1)*W,y:rand(y0,y1)*H,vy:rand(22,42),age:0,life:rand(6,8),s:rand(.9,1.25),p:rand(0,6),c:WORD_COLORS[this.ci++%WORD_COLORS.length]});
       o.onSpawn && o.onSpawn(this.list.at(-1)); }
@@ -2575,8 +2575,8 @@ function drawCaption(dt){
   ctx.textAlign="left"; ctx.textBaseline="alphabetic";
   ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=14;
   ctx.fillStyle="#fff"; ctx.font=`bold ${Math.round(H*.05)}px ${fam}`;
-  ctx.fillText(caption.text, W*.05, H*.88);
-  if(caption.sub){ ctx.font=`${Math.round(H*.026)}px ${fam}`; ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fillText(caption.sub, W*.05, H*.93); }
+  ctx.fillText(caption.text, W*.05, H*.12);
+  if(caption.sub){ ctx.font=`${Math.round(H*.026)}px ${fam}`; ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fillText(caption.sub, W*.05, H*.17); }
   ctx.restore();
 }
 
@@ -2777,17 +2777,17 @@ const S2 = { name:"해금 · 인연", steps:["수묵 붓선","붉은 실 · 마�
 const S3 = { name:"합창 · 황금별", steps:["별 모으기 (학생 참여)","빅 황금별"], step:0, stars:[], gT:0, shoot:[], heat:0, sh:.8,
   enter(){ this.step=0; this.stars=[]; this.shoot=[]; this.gT=0; this.heat=0; this.sh=.8; setCaption("황금별","합창동아리 · Piano 최혜윤","serif"); },
   addStar(aud){ if(aud) this.heat=Math.min(1,this.heat+.03);
-    if(this.stars.length<900) this.stars.push({x:rand(.03,.97)*W,y:rand(.04,.78)*H,r:aud?rand(2.2,4):rand(1.2,3),p:rand(0,6),sp:rand(1.5,5),b:aud?1:0,flash:aud?1:0,gold:aud?1:0,tx:0,ty:0}); },
+    if(this.stars.length<900) this.stars.push({x:rand(.03,.97)*W,y:rand(.04,.55)*H,r:aud?rand(2.2,4):rand(1.2,3),p:rand(0,6),sp:rand(1.5,5),b:aud?1:0,flash:aud?1:0,gold:aud?1:0,tx:0,ty:0}); },
   next(){ if(this.step===0){ this.step=1; this.gT=0; while(this.stars.length<350) this.addStar(); this.assign(); } },
   prev(){ if(this.step===1){ this.step=0; } },
   starPts(cx,cy,R){ const pts=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5; const r=i%2?R*.42:R; pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return pts; },
   assign(){
-    const pts=this.starPts(W/2,H*.45,H*.33); const n=this.stars.length;
+    const pts=this.starPts(W/2,H*.34,H*.26); const n=this.stars.length;
     this.stars.forEach((s,i)=>{
       if(i<n*.7){ const u=i/(n*.7)*10, k=Math.floor(u)%10, f=u-Math.floor(u); const a=pts[k], b=pts[(k+1)%10];
         s.tx=lerp(a[0],b[0],f); s.ty=lerp(a[1],b[1],f); }
       else { const k=Math.floor(rand(0,10)), a=pts[k], b=pts[(k+1)%10], u=rand(0,1), v=rand(0,.95);
-        s.tx=lerp(W/2,lerp(a[0],b[0],u),v); s.ty=lerp(H*.45,lerp(a[1],b[1],u),v); }
+        s.tx=lerp(W/2,lerp(a[0],b[0],u),v); s.ty=lerp(H*.34,lerp(a[1],b[1],u),v); }
       s.sx=s.x; s.sy=s.y; });
   },
   draw(t,dt){
@@ -2820,12 +2820,12 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기 (학생 참여)",
       ctx.strokeStyle=`rgba(255,240,180,${s.l})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-120,s.y-46); ctx.stroke(); }
     this.shoot=this.shoot.filter(s=>s.l>0);
     if(this.step===1 && this.gT>3){
-      const a=clamp((this.gT-3)/2.5), pts=this.starPts(W/2,H*.45,H*.33);
+      const a=clamp((this.gT-3)/2.5), pts=this.starPts(W/2,H*.34,H*.26);
       ctx.save(); ctx.globalAlpha=a*(.55+e*.3);
-      const g=ctx.createRadialGradient(W/2,H*.45,0,W/2,H*.45,H*.36); g.addColorStop(0,'#fff6c8'); g.addColorStop(.5,'#ffd34d'); g.addColorStop(1,'#e09b0f');
+      const g=ctx.createRadialGradient(W/2,H*.34,0,W/2,H*.34,H*.29); g.addColorStop(0,'#fff6c8'); g.addColorStop(.5,'#ffd34d'); g.addColorStop(1,'#e09b0f');
       ctx.fillStyle=g; ctx.shadowColor='#ffcc33'; ctx.shadowBlur=60+e*80;
       ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fill(); ctx.restore();
-      glowDot(W/2,H*.45,H*(.5+e*.2),'255,215,100',a*.3);
+      glowDot(W/2,H*.34,H*(.5+e*.2),'255,215,100',a*.3);
     }
   }
 };
@@ -2879,13 +2879,13 @@ const S4 = { name:"피페 · 등대지기", steps:["등대 불빛","독주 · "+
       this.nameT+=dt; const a=clamp(this.nameT/1.2);
       const name=this.step===1?CONFIG.solo1:CONFIG.solo2;
       ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.fillStyle='#fff8e6'; ctx.shadowColor='rgba(255,210,120,.9)'; ctx.shadowBlur=25;
-      ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillText('SOLO',W*.4,H*.72);
-      ctx.font=`bold ${Math.round(H*.075)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText(name,W*.4,H*.81); ctx.restore();
+      ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillText('SOLO',W*.4,H*.2);
+      ctx.font=`bold ${Math.round(H*.075)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText(name,W*.4,H*.29); ctx.restore();
     }
     if(this.step===3){ this.nameT+=dt; const a=clamp(this.nameT/2)*clamp(1-(this.nameT-8)/2);
       if(a>0){ ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=16;
-        ctx.font=`bold ${Math.round(H*.06)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('1학년이 함께 밝히는 등대',W*.4,H*.86); ctx.restore(); } }
-    this.fw.draw(t,dt,{x0:.1,x1:.62,y0:.45,y1:.85});
+        ctx.font=`bold ${Math.round(H*.06)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('1학년이 함께 밝히는 등대',W*.4,H*.3); ctx.restore(); } }
+    this.fw.draw(t,dt,{x0:.1,x1:.62,y0:.3,y1:.55});
   }
 };
 
@@ -2923,13 +2923,13 @@ const S5 = { name:"난타 · 칼의 울음", steps:["난타 비트","함성 게�
     }
     ctx.shadowBlur=0;
     if(this.flash>0){ shade(this.flash,'255,255,255'); this.flash-=dt*2; }
-    this.fw.draw(t,dt,{y0:.3,y1:.6});
+    this.fw.draw(t,dt,{y0:.25,y1:.5});
     if(this.step===1) this.drawGauge(t,dt);
   },
   drawGauge(t,dt){
     if(!this.done){ this.gauge=clamp(this.gauge+dt*(A.absEnv*.35-.03)); if(this.gauge>=1){ this.done=true; for(let i=0;i<4;i++) this.firework(); } }
     if(this.done && Math.random()<dt*2.5) this.firework();
-    const gw=W*.6, gh=H*.07, gx=(W-gw)/2, gy=H*.42;
+    const gw=W*.6, gh=H*.07, gx=(W-gw)/2, gy=H*.25;
     ctx.save(); ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(gx-20,gy-H*.13,gw+40,gh+H*.2);
     ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.shadowColor='#ff3bd4'; ctx.shadowBlur=20;
     ctx.font=`bold ${Math.round(H*.06)}px "Malgun Gothic",sans-serif`; ctx.fillText(this.done?'최고의 함성!':'함성 게이지',W/2,gy-H*.035);
@@ -3055,7 +3055,7 @@ const S8 = { name:"연극 · 변학도의 생일잔치", steps:["관아 잔치 �
       if(this.fT<.5) shade(1-this.fT*2,'255,255,255');
       shade(.35*clamp(this.fT/.6),'0,0,0');
       const a=clamp((this.fT-.2)/.4), sc=1+Math.max(0,.6-this.fT)*1.2;
-      ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*.42); ctx.scale(sc,sc);
+      ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*.3); ctx.scale(sc,sc);
       const R=H*.11; const mg=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R); mg.addColorStop(0,'#f6d77a'); mg.addColorStop(1,'#8a5a14');
       ctx.fillStyle=mg; ctx.shadowColor='rgba(255,210,90,.9)'; ctx.shadowBlur=40; ctx.beginPath(); ctx.arc(0,-H*.12,R,0,Math.PI*2); ctx.fill();
       ctx.shadowBlur=0; ctx.fillStyle='#5a3606'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`bold ${Math.round(R*.55)}px "Nanum Myeongjo","Batang",serif`; ctx.fillText('馬牌',0,-H*.12);
@@ -3096,7 +3096,7 @@ const S9 = { name:"특별출연 · 교장선생님 색소폰", steps:["별빛 �
       ctx.globalAlpha=a*.85; ctx.fillStyle=night>.5?'#ffe7a3':'#ffd0a0'; ctx.shadowColor='rgba(255,200,120,.9)'; ctx.shadowBlur=14;
       ctx.font=`${Math.round(H*.05*n.s)}px serif`; ctx.fillText(n.ch,n.x+Math.sin(t*2+n.p)*20,n.y); }
     ctx.restore(); this.notes=this.notes.filter(n=>n.age<n.l);
-    this.fw.draw(t,dt,{y0:.4,y1:.7});
+    this.fw.draw(t,dt,{y0:.3,y1:.55});
   }
 };
 
@@ -3153,30 +3153,30 @@ const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, 
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     ctx.save(); ctx.textAlign='center'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=12;
     // 위: ROSE:ON + 부
-    ctx.font=`900 italic ${Math.round(H*.035)}px "Arial Black","Impact",sans-serif`; ctx.fillStyle='#f4a6b8'; ctx.fillText('ROSE:ON FESTA',W/2,H*.1);
+    ctx.font=`900 italic ${Math.round(H*.035)}px "Arial Black","Impact",sans-serif`; ctx.fillStyle='#f4a6b8'; ctx.fillText('ROSE:ON FESTA',W/2,H*.08);
     ctx.globalAlpha=a;
     ctx.font=`bold ${Math.round(H*.045)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='#ffd76a';
-    ctx.fillText(`${cur.part}  ·  ${pi.n} / ${pi.total}`,W/2,H*.25);
-    ctx.font=`${Math.round(H*.028)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.8)'; ctx.fillText('지금 무대',W/2,H*.34);
+    ctx.fillText(`${cur.part}  ·  ${pi.n} / ${pi.total}`,W/2,H*.17);
+    ctx.font=`${Math.round(H*.028)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.8)'; ctx.fillText('지금 무대',W/2,H*.24);
     // 가운데: 팀 + 곡 (아래에서 살짝 올라오기)
     const dy=(1-a)*H*.04;
     ctx.font=`bold ${Math.round(H*.11)}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`; ctx.fillStyle='#fff';
     ctx.shadowColor='rgba(255,80,130,.9)'; ctx.shadowBlur=30+e*30;
-    ctx.fillText(cur.team,W/2,H*.48+dy);
+    ctx.fillText(cur.team,W/2,H*.37+dy);
     if(cur.songs){ ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=12;
       let fs=H*.05; ctx.font=`${Math.round(fs)}px "Malgun Gothic",sans-serif`;
       const s='♪ '+cur.songs.split(', ').join('  ·  ');
       while(ctx.measureText(s).width>W*.88 && fs>H*.025){ fs*=.92; ctx.font=`${Math.round(fs)}px "Malgun Gothic",sans-serif`; }
-      ctx.fillStyle='#ffd6df'; ctx.fillText(s,W/2,H*.6+dy); }
+      ctx.fillStyle='#ffd6df'; ctx.fillText(s,W/2,H*.47+dy); }
     ctx.globalAlpha=1;
     // 아래: 다음 순서
     if(nx){ ctx.shadowBlur=8; ctx.font=`${Math.round(H*.03)}px "Malgun Gothic",sans-serif`; ctx.fillStyle='rgba(255,230,238,.75)';
       let s=`다음 순서  ▸  ${nx.team}${nx.songs?'  ·  '+nx.songs.split(', ')[0]+(nx.songs.includes(',')?' 외':''):''}`;
       if(nx.part!==cur.part) s=`다음은 ${nx.part}  ▸  ${nx.team}`;
-      ctx.fillText(s,W/2,H*.82); }
+      ctx.fillText(s,W/2,H*.54); }
     // 진행 점
     const n=PROGRAM.length, w=Math.min(W*.8,n*22), x0=(W-w)/2;
-    for(let i=0;i<n;i++){ const x=x0+w*(i+.5)/n, y=H*.9;
+    for(let i=0;i<n;i++){ const x=x0+w*(i+.5)/n, y=H*.6;
       ctx.shadowBlur=0; ctx.beginPath(); ctx.arc(x,y,i===this.idx?6:3.2,0,Math.PI*2);
       ctx.fillStyle = i===this.idx ? '#ffd76a' : i<this.idx ? 'rgba(244,166,184,.85)' : 'rgba(255,255,255,.25)'; ctx.fill();
       if(PROGRAM[i].scene){ ctx.strokeStyle='rgba(255,215,106,.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke(); } }
