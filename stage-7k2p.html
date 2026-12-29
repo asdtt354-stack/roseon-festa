@@ -3307,7 +3307,7 @@ const S7 = { name:"공연 순서", steps:["순서"], step:0, idx:0, prevIdx:-1, 
       else { const ty=py*H; F.items.push({x:px*W,y:flash?H*.68:ty,ty,r:H*rand(.02,.036),c:Math.floor(rand(0,3)),p:rand(0,6),age:0,flash:flash?1:0}); } } },
   startFin(G){ const F=this.fx[G]; while(F.items.length<110) this.addFx(G,1,false);
     const cx=W/2, cy=H*.36, n=F.items.length;
-    F.items.forEach((o,i)=>{ o.sx=o.x; o.sy=o.y; o.g=1;
+    F.items.forEach((o,i)=>{ o.sx=o.x; o.sy=o.y; o.g=1; o.dim=false;
       if(G===2){ o.gx=cx+rand(-.04,.04)*H; o.gy=cy+rand(-.04,.04)*H; }   // 꽃들이 가운데로 모여 큰 루비꽃 하나가 됨 (테두리 없음)
       else { const a=i/n*Math.PI*2, k=i%5<3?1:Math.sqrt(rand(0,1)), sc=H*.0135*k;
         o.gx=cx+16*Math.pow(Math.sin(a),3)*sc; o.gy=cy-H*.03-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*sc; } });
@@ -3540,7 +3540,7 @@ function showNext(){
   const s=SCENES[cur];
   if(cur===0){ enterItem(S7.idx); return; }
   if(cur===10 && S10.step<S10.steps.length-1){ S10.next(); return; }
-  if(cur===7){ const it=PROGRAM[S7.idx]; if(S7.fin) S7.endFin(); else if(it.fin && !S7.fx[it.g].done){ S7.startFin(it.g); return; } }   // 학년 피날레
+  if(cur===7){ const it=PROGRAM[S7.idx]; if(S7.fin) S7.endFin(); else if(it.fin){ S7.startFin(it.g); return; } }   // 학년 피날레
   if(cur===7||cur===10){ if(S7.idx<PROGRAM.length-1) enterItem(S7.idx+1); else go(6); return; }
   if(isVid(cur)){ if(curStep()<s.steps.length-1){ s.next(); return; }
     const k=progIdxOfScene(cur); if(k<PROGRAM.length-1) enterItem(k+1); else go(6); return; }
@@ -3556,7 +3556,7 @@ function showPrev(){
 }
 function nextLabel(){
   if(cur===0) return PROGRAM[S7.idx].team;
-  if(cur===7){ const it=PROGRAM[S7.idx]; if(it.fin && !S7.fin && !S7.fx[it.g].done) return (it.g===2?'💎 큰 루비꽃':'💗 큰 하트')+' ('+it.team+' 공연이 끝나면)'; }
+  if(cur===7){ const it=PROGRAM[S7.idx]; if(it.fin && !S7.fin) return (it.g===2?'💎 큰 루비꽃':'💗 큰 하트')+' ('+it.team+' 공연이 끝나면)'; }
   let k = (cur===7||cur===10) ? S7.idx : (isVid(cur) ? progIdxOfScene(cur) : -1);
   if(k<0) return '';
   const n=PROGRAM[k+1]; return n ? n.team+(n.scene?' (영상 무대 ▶ '+n.scene+'번)':n.techno?(n.techno==='pop'?' (팝 파티 영상)':' (테크노 영상)'):'') : '엔딩';
