@@ -2846,29 +2846,24 @@ const S3 = { name:"합창 · 황금별", steps:["별 모으기 (학생 참여)",
       glowDot(cx,cy,H*(.5+e*.2)*k,'255,215,100',a*.35);
       const R=H*.26*k, pts=this.starPts(cx,cy,R);
       ctx.save(); ctx.globalAlpha=a*(.9+e*.1);
-      const g=ctx.createRadialGradient(cx-R*.15,cy-R*.2,0,cx,cy,R*1.1); g.addColorStop(0,'#ffe98a'); g.addColorStop(.5,'#f2b722'); g.addColorStop(1,'#b87a08');   // 반짝이가 돋보이게 바탕은 조금 진한 금색
+      const g=ctx.createRadialGradient(cx-R*.15,cy-R*.2,0,cx,cy,R*1.1); g.addColorStop(0,'#fff3b0'); g.addColorStop(.5,'#ffd23f'); g.addColorStop(1,'#e39a0c');
       ctx.fillStyle=g; ctx.shadowColor='#ffcc33'; ctx.shadowBlur=60+e*80;
       ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fill();
       ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,250,220,.9)'; ctx.lineWidth=R*.025; ctx.lineJoin='round'; ctx.stroke();
-      // 스팽클: 별 표면을 동그란 금빛 스팽클로 촘촘히 덮고, 빛이 스치며 하나씩 번쩍임
-      if(!this.glit){ const u=this.starPts(0,0,1), inside=(x,y)=>{ let c=false; for(let i=0,j=9;i<10;j=i++){ const a=u[i],b=u[j]; if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
-        this.glit=[]; const d=.072; let row=0;
-        for(let y=-1.05;y<1.05;y+=d*.8,row++) for(let x=-1.05+(row%2)*d/2;x<1.05;x+=d) if(inside(x,y)||inside(x+d*.4,y)||inside(x-d*.4,y)||inside(x,y+d*.4)||inside(x,y-d*.4)) this.glit.push({x,y,p:rand(0,6.28),sp:rand(1.5,5),j:rand(-.25,.25)}); }
-      ctx.clip(); ctx.globalAlpha=a;
-      const sr=R*.047, sw1=((t*.55)%1)*3.4-1.7, sw2=(((t*.37)+.5)%1)*3.4-1.7;
-      for(const q of this.glit){ const x=cx+q.x*R, y=cy+q.y*R;
-        const d1=q.x*.8+q.y*.6-sw1, d2=-q.x*.6+q.y*.8-sw2;
-        const b=clamp(.22+q.j+.9*Math.exp(-d1*d1*18)+.7*Math.exp(-d2*d2*22)+.85*Math.pow(.5+.5*Math.sin(t*q.sp+q.p),8)+e*.25);
-        ctx.fillStyle=`rgb(${Math.round(175+80*b)},${Math.round(112+138*b)},${Math.round(12+200*b*b)})`;
-        ctx.beginPath(); ctx.arc(x,y,sr,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle='rgba(110,62,0,.45)'; ctx.lineWidth=1; ctx.stroke();
-        ctx.fillStyle=`rgba(255,255,255,${.25+.6*b})`; ctx.beginPath(); ctx.arc(x-sr*.3,y-sr*.3,sr*.28,0,Math.PI*2); ctx.fill();   // 스팽클마다 작은 빛점
-        q.b=b; }
+      // 반짝임: 매끈한 금빛 별 위로 빛이 스치고, 작은 빛점들이 제각각 반짝임
+      if(!this.spk){ const u=this.starPts(0,0,1), inside=(x,y)=>{ let c=false; for(let i=0,j=9;i<10;j=i++){ const a=u[i],b=u[j]; if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
+        this.spk=[]; while(this.spk.length<150){ const x=rand(-1,1), y=rand(-1,1); if(inside(x*1.06,y*1.06)) this.spk.push({x,y,p:rand(0,6.28),sp:rand(1.5,5),s:rand(.5,1.3)}); } }
+      ctx.clip(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a;
+      // 스치는 빛 (비스듬한 흰 띠가 지나감)
+      const sw=((t*.4)%1)*3.2-1.6, bx=cx+sw*R, lg=ctx.createLinearGradient(bx-R*.35,cy-R*.25,bx+R*.35,cy+R*.25);
+      lg.addColorStop(0,'rgba(255,255,255,0)'); lg.addColorStop(.5,`rgba(255,255,255,${.55+e*.2})`); lg.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=lg; ctx.fillRect(cx-R*1.2,cy-R*1.2,R*2.4,R*2.4);
+      for(const q of this.spk){ q.b=Math.pow(.5+.5*Math.sin(t*q.sp+q.p),6); if(q.b>.05) glowDot(cx+q.x*R,cy+q.y*R,R*.045*q.s*(.6+q.b),'255,255,235',q.b*.95); }
       ctx.restore();
-      // 가장 밝게 번쩍이는 스팽클에는 십자 빛
+      // 가장 밝은 빛점에는 십자 빛
       ctx.save(); ctx.globalCompositeOperation='lighter';
-      for(let i=0;i<this.glit.length;i+=3){ const q=this.glit[i]; if(!(q.b>.93)) continue; const kk=(q.b-.93)/.07, x=cx+q.x*R, y=cy+q.y*R, L=R*.1*kk;
-        glowDot(x,y,R*.07*kk,'255,255,255',a*kk*.9); ctx.strokeStyle=`rgba(255,255,255,${a*kk})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-L,y); ctx.lineTo(x+L,y); ctx.moveTo(x,y-L); ctx.lineTo(x,y+L); ctx.stroke(); }
+      for(const q of this.spk){ if(!(q.b>.6)) continue; const kk=(q.b-.6)/.4, x=cx+q.x*R, y=cy+q.y*R, L=R*.11*kk*q.s;
+        ctx.strokeStyle=`rgba(255,255,255,${a*kk})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-L,y); ctx.lineTo(x+L,y); ctx.moveTo(x,y-L); ctx.lineTo(x,y+L); ctx.stroke(); }
       ctx.restore();
     }
   }
