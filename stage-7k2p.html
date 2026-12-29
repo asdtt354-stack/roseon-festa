@@ -13,9 +13,10 @@
   #hud .bar i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#facc15,#ef4444);width:0}
   #hud .keys{color:#bbb;font-size:12px;border-top:1px solid #444;margin-top:6px;padding-top:6px}
   #hud .warn{color:#fca5a5}
-  #qr{position:fixed;right:2.5vw;top:3vh;background:#fff;border-radius:16px;padding:12px 12px 8px;text-align:center;display:none;z-index:4;box-shadow:0 0 40px rgba(255,90,140,.7);transition:opacity .6s}
-  #qr #qrimg img,#qr #qrimg svg{display:block;width:100%;height:auto}
-  #qr #qrtxt{font-weight:bold;color:#b3002d;margin-top:6px}
+  #qr,#qr2{position:fixed;right:2.5vw;top:13vh;background:#fff;border-radius:16px;padding:12px 12px 8px;text-align:center;display:none;z-index:4;box-shadow:0 0 40px rgba(255,90,140,.7);transition:opacity .6s}
+  #qr svg,#qr img,#qr2 svg,#qr2 img{display:block;width:100%;height:auto}
+  #qr2{right:auto;left:2.5vw}
+  #qr #qrtxt,#qr2 .qt{font-weight:bold;color:#b3002d;margin-top:6px}
   #guide{position:fixed;inset:0;background:rgba(10,2,6,.94);color:#f5f5f5;z-index:8;display:none;overflow:auto;font-size:15px}
   #guide .gwrap{max-width:1200px;margin:0 auto;padding:26px 30px}
   #guide .ghead{font-size:24px;font-weight:bold;border-bottom:2px solid #f4a6b8;padding-bottom:10px;margin-bottom:6px}
@@ -74,7 +75,7 @@
           <tr><td><k>B</k></td><td>암전 / 다시 밝게</td></tr>
           
           <tr><td><k>C</k></td><td>선명 모드 (조명에 화면이 흐릴 때: 끔 → 1단계 → 2단계)</td></tr>
-          <tr><td><k>Q</k></td><td>QR코드 보이기 / 숨기기</td></tr>
+          <tr><td><k>Q</k></td><td><b>QR코드 바로 보이기 / 숨기기</b> (어느 장면에서나, 양쪽에)</td></tr>
           <tr><td><k>H</k></td><td>안내창 보이기 / 숨기기</td></tr>
           <tr><td><k>G</k></td><td>이 조작방법 보기</td></tr>
         </table>
@@ -2584,8 +2585,8 @@ function drawCaption(dt){
   ctx.textAlign="left"; ctx.textBaseline="alphabetic";
   ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=14;
   ctx.fillStyle="#fff"; ctx.font=`bold ${Math.round(H*.05)}px ${fam}`;
-  ctx.fillText(caption.text, W*.05, H*.12);
-  if(caption.sub){ ctx.font=`${Math.round(H*.026)}px ${fam}`; ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fillText(caption.sub, W*.05, H*.17); }
+  ctx.fillText(caption.text, W*.05, H*.07);
+  if(caption.sub){ ctx.font=`${Math.round(H*.026)}px ${fam}`; ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fillText(caption.sub, W*.05, H*.115); }
   ctx.restore();
 }
 
@@ -3361,15 +3362,19 @@ function buildQR(){
   if(!CONFIG.joinUrl){ document.getElementById('qrimg').innerHTML='<div style="width:200px;padding:30px 10px;color:#b3002d">참여 주소(joinUrl)를<br>먼저 넣어 주세요</div>'; return; }
   const q=qrcode(0,'M'); q.addData(CONFIG.joinUrl); q.make();
   document.getElementById('qrimg').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+  // 왼쪽에도 같은 QR
+  const c=qrBox.cloneNode(true); c.id='qr2'; c.children[0].removeAttribute('id'); c.children[1].removeAttribute('id'); c.children[1].className='qt'; document.body.appendChild(c); qrBox2=c;
 }
+let qrBox2=null;
 function drawQR(){
   const show=P.qrOn || P.qrAutoT>0;
-  qrBox.style.display=show?'block':'none';
+  qrBox.style.display=show?'block':'none'; if(qrBox2) qrBox2.style.display=qrBox.style.display;
   if(!show) return;
   const big = cur===0;
   qrBox.style.width = (big? H*.32 : H*.2)+'px';
   qrBox.style.opacity = (!P.qrOn && P.qrAutoT<1.5) ? Math.max(0,P.qrAutoT/1.5) : 1;
   document.getElementById('qrtxt').style.fontSize=(big?H*.026:H*.019)+'px';
+  if(qrBox2){ qrBox2.style.width=qrBox.style.width; qrBox2.style.opacity=qrBox.style.opacity; qrBox2.children[1].style.fontSize=(big?H*.026:H*.019)+'px'; }
 }
 
 /* ================= 진행 ================= */
