@@ -56,10 +56,10 @@
 </div>
 
 <div id="v-star" class="view">
-  <h2>⭐ 황금별에 별을 보내요</h2>
-  <p>누를 때마다 무대 하늘에 노란 별이 떠요.<br>많이 누를수록 하늘이 더 반짝이고,<br>모두의 별이 모여 황금별이 됩니다!</p>
+  <h2 id="ktitle">⭐ 황금별에 별을 보내요</h2>
+  <p id="kdesc">누를 때마다 무대 하늘에 노란 별이 떠요.<br>많이 누를수록 하늘이 더 반짝이고,<br>모두의 별이 모여 황금별이 됩니다!</p>
   <button id="starBtn">★</button>
-  <div class="count">내가 보낸 별 <span id="mine">0</span>개</div>
+  <div class="count"><span id="kunit">내가 보낸 별</span> <span id="mine">0</span>개</div>
 </div>
 
 <div id="v-glow" class="view">
@@ -129,7 +129,14 @@ function sendWord(i,btn){
   document.querySelectorAll('.w').forEach(b=>b.disabled=true);
   setTimeout(()=>{ cooldown=false; document.querySelectorAll('.w').forEach(b=>b.disabled=false); },5000);
 }
-function flyStar(x,y){ const s=document.createElement('div'); s.className='fly'; s.textContent='⭐'; s.style.left=(x-15)+'px'; s.style.top=(y-15)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),1300); }
+// 같은 버튼으로 별(황금별) · 루비꽃(2학년) · 하트(1학년) 보내기
+const KIND={ star:{t:'⭐ 황금별에 별을 보내요',d:'누를 때마다 무대 하늘에 노란 별이 떠요.<br>많이 누를수록 하늘이 더 반짝이고,<br>모두의 별이 모여 황금별이 됩니다!',b:'★',e:'⭐',u:'내가 보낸 별',bg:'',col:''},
+  ruby:{t:'💎 2학년 무대에 루비꽃을 보내요',d:'누를 때마다 무대 화면에<br>루비처럼 반짝이는 꽃이 피어요.<br>모두의 꽃이 모여 커다란 루비꽃이 됩니다!',b:'🌹',e:'💎',u:'내가 보낸 꽃',bg:'radial-gradient(circle,#ffd0d8,#e8123f 55%,#84001c)',col:'#fff'},
+  heart:{t:'💗 1학년 무대에 하트를 보내요',d:'누를 때마다 무대 화면에<br>하트가 떠올라요.<br>모두의 하트가 모여 커다란 하트가 됩니다!',b:'♥',e:'💗',u:'내가 보낸 하트',bg:'radial-gradient(circle,#fff0f5,#ff6fa5 55%,#c2185b)',col:'#fff'} };
+let kind='star';
+function setKind(k){ if(!KIND[k]) k='star'; if(k===kind) return; kind=k; const o=KIND[k]; mine=0; pending=0; $('mine').textContent=0;
+  $('ktitle').textContent=o.t; $('kdesc').innerHTML=o.d; $('starBtn').textContent=o.b; $('kunit').textContent=o.u; $('starBtn').style.background=o.bg; $('starBtn').style.color=o.col; }
+function flyStar(x,y){ const s=document.createElement('div'); s.className='fly'; s.textContent=KIND[kind].e; s.style.left=(x-15)+'px'; s.style.top=(y-15)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),1300); }
 $('starBtn').addEventListener('pointerdown',ev=>{
   ev.preventDefault(); if(mine>=300) return;
   pending=Math.min(30,pending+1); mine++; $('mine').textContent=mine; buzz(15); flyStar(ev.clientX,ev.clientY);
@@ -142,6 +149,7 @@ try{
   db.collection('roseon_state').doc('live').onSnapshot(s=>{
     const v=s.data()||{}; const sc=v.scene||'wait';
     if(sc==='summer') renderWords(v.words);
+    if(sc==='star') setKind(String((v.words||[])[0]||'#star').slice(1));
     $('nowbox').style.display=v.now?'block':'none'; $('nowtxt').textContent=v.now||'';
     const glow = sc==='wait' && (v.words||[])[0]==='#glow';
     show(glow ? 'glow' : (['wait','summer','star','stardone','end'].includes(sc)?sc:'wait'));
