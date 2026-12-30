@@ -129,9 +129,9 @@ function sendWord(i,btn){
   document.querySelectorAll('.w').forEach(b=>b.disabled=true);
   setTimeout(()=>{ cooldown=false; document.querySelectorAll('.w').forEach(b=>b.disabled=false); },5000);
 }
-// 같은 버튼으로 별(황금별) · 루비꽃(2학년) · 하트(1학년) 보내기
+// 같은 버튼으로 별(황금별) · 장미(2학년) · 하트(1학년) 보내기
 const KIND={ star:{t:'⭐ 황금별에 별을 보내요',d:'누를 때마다 무대 하늘에 노란 별이 떠요.<br>많이 누를수록 하늘이 더 반짝이고,<br>모두의 별이 모여 황금별이 됩니다!',b:'★',e:'⭐',u:'내가 보낸 별',bg:'',col:''},
-  ruby:{t:'💎 2학년 무대에 루비꽃을 보내요',d:'누를 때마다 무대 화면에<br>루비처럼 반짝이는 꽃이 피어요.<br>모두의 꽃이 모여 커다란 루비꽃이 됩니다!',b:'🌹',e:'💎',u:'내가 보낸 꽃',bg:'radial-gradient(circle,#ffd0d8,#e8123f 55%,#84001c)',col:'#fff'},
+  ruby:{t:'🌹 2학년 무대에 장미를 보내요',d:'누를 때마다 무대 화면에<br>반짝이는 장미가 피어요.<br>모두의 장미가 모여 커다란 장미가 됩니다!',b:'🌹',e:'🌹',u:'내가 보낸 장미',bg:'radial-gradient(circle,#ffd0d8,#e8123f 55%,#84001c)',col:'#fff'},
   heart:{t:'💗 1학년 무대에 하트를 보내요',d:'누를 때마다 무대 화면에<br>하트가 떠올라요.<br>모두의 하트가 모여 커다란 하트가 됩니다!',b:'♥',e:'💗',u:'내가 보낸 하트',bg:'radial-gradient(circle,#fff0f5,#ff6fa5 55%,#c2185b)',col:'#fff'} };
 let kind='star';
 function setKind(k){ if(!KIND[k]) k='star'; if(k===kind) return; kind=k; const o=KIND[k]; mine=0; pending=0; $('mine').textContent=0;
