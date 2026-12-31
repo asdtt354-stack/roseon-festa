@@ -2490,7 +2490,7 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const SERIF='"Jua","Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif', SANS='"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 if(document.fonts&&document.fonts.load){ document.fonts.load('40px "Jua"','졸업'); document.fonts.load('40px "Gowun Dodum"','졸업'); }
 // 색: 하늘 · 크림 · 산호 · 노랑 · 민트 · 보라 (축제의 어두운 장미색과 다르게, 밝은 축하 분위기)
-const INK='#1f2a5c', CORAL='#ff5a5f', SUN='#ffb400', MINT='#12b79a', VIO='#7a5cf0', BLUE='#2f8fff', PARTY=[CORAL,SUN,MINT,VIO,BLUE];
+const INK='#1f2a5c', CORAL='#ff5a5f', SUN='#ffb400', MINT='#12b79a', VIO='#7a5cf0', BLUE='#2f8fff', PARTY=[CORAL,SUN,MINT,VIO,BLUE], PASTEL=['#f29aa3','#ffc98a','#c3aaf5','#a5d39c','#e3b94a','#9ccdf5'];
 // 글자 색: 진한 남색(위는 파랑으로 살짝 밝게) + 포인트 분홍 + 보조 파랑, 세 가지만
 let ACC='#1c2f86'; const SUBC='#2f5fd0';   // 포인트: 깊은 금색 (남색 + 금색)
 function drawCover(img, zoom=1, alpha=1){ if(!img||!img.complete||!img.naturalWidth) return; const s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*zoom, w=img.naturalWidth*s, h=img.naturalHeight*s; ctx.globalAlpha=alpha; ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h); ctx.globalAlpha=1; }
@@ -2553,10 +2553,10 @@ function clouds(t,dt,a=1){ ctx.save(); ctx.fillStyle=`rgba(255,255,255,${.78*a})
   for(const c of CLOUDS){ c.x+=c.v*dt; if(c.x>1.2) c.x=-.2; const x=c.x*W,y=c.y*H,r=c.s*H; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.arc(x+r*1.1,y+r*.15,r*.8,0,7); ctx.arc(x-r*1.1,y+r*.2,r*.72,0,7); ctx.arc(x+r*.3,y-r*.55,r*.75,0,7); ctx.fill(); } ctx.restore(); }
 // 위쪽 만국기(삼각 깃발)
 function bunting(t){ const n=26; ctx.save();
-  for(let half=0;half<2;half++){ const x0=half?W/2:0, x1=half?W:W/2; ctx.strokeStyle='rgba(31,42,92,.55)'; ctx.lineWidth=2; ctx.beginPath();
+  for(let half=0;half<2;half++){ const x0=half?W/2:0, x1=half?W:W/2; ctx.strokeStyle='rgba(150,120,90,.55)'; ctx.lineWidth=2; ctx.beginPath();
     for(let i=0;i<=n;i++){ const u=i/n, x=lerp(x0,x1,u), y=H*(.004+.045*Math.sin(u*Math.PI)); i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke();
     for(let i=0;i<n;i++){ const u0=i/n,u1=(i+1)/n, xa=lerp(x0,x1,u0), xb=lerp(x0,x1,u1), ya=H*(.004+.045*Math.sin(u0*Math.PI)), yb=H*(.004+.045*Math.sin(u1*Math.PI)), sw=Math.sin(t*2+i*.7+half)*H*.004;
-      ctx.fillStyle=PARTY[(i+half*2)%5]; ctx.beginPath(); ctx.moveTo(xa+2,ya); ctx.lineTo(xb-2,yb); ctx.lineTo((xa+xb)/2+sw,(ya+yb)/2+H*.05); ctx.closePath(); ctx.fill(); } }
+      ctx.fillStyle=PASTEL[(i+half*2)%6]; ctx.beginPath(); ctx.moveTo(xa+2,ya); ctx.lineTo(xb-2,yb); ctx.lineTo((xa+xb)/2+sw,(ya+yb)/2+H*.05); ctx.closePath(); ctx.fill(); } }
   ctx.restore(); }
 // 양옆에서 떠오르는 풍선 — 파스텔 색
 const BALCOL=['#f4a6ad','#ffd7a8','#cdb8f7','#ffffff','#e3b94a','#b5d3ae'];   // 파스텔: 분홍 · 살구 · 연보라 · 흰색 · 금색 · 연두
@@ -2578,8 +2578,8 @@ function balloons(t,dt,n=16,ymax=1){ for(let i=0;i<n;i++){ const b=BAL[i]; b.y-=
 function sunRays(t,col,a){ ctx.save(); ctx.translate(W/2,-H*.1); ctx.rotate(Math.sin(t*.1)*.06); ctx.fillStyle=`rgba(${col},${a})`;
   for(let i=0;i<9;i++){ const an=Math.PI*(.12+.76*i/8); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(an-.045)*W,Math.sin(an-.045)*W); ctx.lineTo(Math.cos(an+.045)*W,Math.sin(an+.045)*W); ctx.fill(); } ctx.restore(); }
 function grad(stops){ const g=ctx.createLinearGradient(0,0,0,H); stops.forEach(([o,c])=>g.addColorStop(o,c)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
-const CONF2=[]; for(let i=0;i<70;i++) CONF2.push({x:Math.random(),y:Math.random(),v:rand(.03,.09),r:rand(.006,.012),c:i%5,p:rand(0,6.28),sp:rand(2,5)});
-function softConfetti(t,dt,n=70){ for(let i=0;i<n;i++){ const b=CONF2[i]; b.y+=b.v*dt; if(b.y>.7){ b.y=-.03; b.x=Math.random(); } ctx.save(); ctx.translate((b.x+Math.sin(t+b.p)*.01)*W,b.y*H); ctx.rotate(t*b.sp+b.p); ctx.globalAlpha=.9*clamp((.7-b.y)*6); ctx.fillStyle=PARTY[b.c]; const r=b.r*H; i%3?ctx.fillRect(-r,-r*.4,r*2,r*.8):(ctx.beginPath(),ctx.arc(0,0,r*.6,0,7),ctx.fill()); ctx.restore(); } }
+const CONF2=[]; for(let i=0;i<70;i++) CONF2.push({x:Math.random(),y:Math.random(),v:rand(.03,.09),r:rand(.006,.012),c:i%6,p:rand(0,6.28),sp:rand(2,5)});
+function softConfetti(t,dt,n=70){ for(let i=0;i<n;i++){ const b=CONF2[i]; b.y+=b.v*dt; if(b.y>.7){ b.y=-.03; b.x=Math.random(); } ctx.save(); ctx.translate((b.x+Math.sin(t+b.p)*.01)*W,b.y*H); ctx.rotate(t*b.sp+b.p); ctx.globalAlpha=.95*clamp((.7-b.y)*6); ctx.fillStyle=PASTEL[b.c%6]; const r=b.r*H; i%3?ctx.fillRect(-r,-r*.4,r*2,r*.8):(ctx.beginPath(),ctx.arc(0,0,r*.6,0,7),ctx.fill()); ctx.restore(); } }
 function bg(kind,t,dt){
   if(kind==='navy'){            // 의식 · 말씀: 맑은 하늘
     grad([[0,'#8fd3ff'],[.45,'#d9f1ff'],[.75,'#fff8e6'],[1,'#ffe9c7']]); sunRays(t,'255,255,255',.22); clouds(t,dt); bunting(t); balloons(t,dt,14); }
@@ -2657,7 +2657,7 @@ const FW = { list:[], queue:[], ci:0,
       ctx.globalAlpha=a; ctx.fillStyle=w.c; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(wx-tw/2-fs*.45,w.y-fs*.68,tw+fs*.9,fs*1.36,fs*.68); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#fff'; ctx.fillText(w.w,wx,w.y+1); }
     ctx.restore(); this.list=this.list.filter(w=>w.age<w.life); } };
-const CONF=[]; function confetti(t,dt,on){ if(on && CONF.length<220 && Math.random()<dt*60) CONF.push({x:rand(0,W),y:-10,vx:rand(-30,30),vy:rand(90,220),r:rand(5,10),c:['#ffe600','#ff5c9a','#4fdcff','#ffffff','#a6ff00'][Math.floor(rand(0,5))],rot:rand(0,6.28)});
+const CONF=[]; function confetti(t,dt,on){ if(on && CONF.length<220 && Math.random()<dt*60) CONF.push({x:rand(0,W),y:-10,vx:rand(-30,30),vy:rand(90,220),r:rand(5,10),c:PASTEL[Math.floor(rand(0,6))],rot:rand(0,6.28)});
   for(const b of CONF){ b.x+=b.vx*dt; b.y+=b.vy*dt; b.rot+=dt*5; ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot); ctx.fillStyle=b.c; ctx.fillRect(-b.r/2,-b.r/4,b.r,b.r/2); ctx.restore(); }
   for(let i=CONF.length-1;i>=0;i--) if(CONF[i].y>H+20) CONF.splice(i,1); }
 
@@ -2746,7 +2746,7 @@ function drawStep(st,t,dt){
     text(st.cap,cx,H*.2,H*.06,ACC,{max:W*.62}); text(st.sub,cx,H*.34,H*.16,INK,{max:W*.62}); underline(H*.44,W*.2,MINT);
     text("제85회 졸업생 "+CONFIG.grads+"명",cx,H*.51,H*.055,SUBC);
     if((A.hit||Math.random()<dt*1.5) && PF.notes.length<50) PF.notes.push({x:rand(.2,.8)*W,y:H*.64,vy:rand(40,90),l:rand(3,5),age:0,s:rand(.8,1.5),ch:['♪','♫','♩'][Math.floor(rand(0,3))],p:rand(0,6.28),c:Math.floor(rand(0,5))});
-    ctx.save(); ctx.textAlign='center'; for(const n of PF.notes){ n.age+=dt; n.y-=n.vy*dt; ctx.globalAlpha=Math.sin(clamp(n.age/n.l)*Math.PI)*.9; ctx.fillStyle=PARTY[n.c||0]; ctx.font=`${Math.round(H*.06*n.s)}px serif`; ctx.fillText(n.ch,n.x+Math.sin(t*2+n.p)*20,n.y); } ctx.restore(); PF.notes=PF.notes.filter(n=>n.age<n.l);
+    ctx.save(); ctx.textAlign='center'; for(const n of PF.notes){ n.age+=dt; n.y-=n.vy*dt; ctx.globalAlpha=Math.sin(clamp(n.age/n.l)*Math.PI)*.9; ctx.fillStyle=PASTEL[(n.c||0)%6]; ctx.font=`${Math.round(H*.06*n.s)}px serif`; ctx.fillText(n.ch,n.x+Math.sin(t*2+n.p)*20,n.y); } ctx.restore(); PF.notes=PF.notes.filter(n=>n.age<n.l);
     return; }
   if(st.kind==='diploma'){ bg('plum',t,dt); header(st); drawItems('rose',t,dt);
     if(st.big){ drawBig('rose',t,dt); text("졸업을 축하합니다",cx,H*.14,H*.09,INK,{max:W*.6}); }
