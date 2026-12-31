@@ -37,6 +37,13 @@
   #v-glow .gt{font-size:24px;font-weight:bold;line-height:1.6;text-shadow:0 0 18px rgba(0,0,0,.35)}
   #v-glow .gs{margin-top:14px;font-size:15px;opacity:.85;line-height:1.6}
   @keyframes glow{50%{filter:brightness(1.25)}}
+  /* 졸업식: 밝은 하늘 · 풍선 색 */
+  body{background:linear-gradient(#8fd3ff,#dcf4ff 35%,#fff8e6 75%,#ffe6cf);color:#1f2a5c;background-attachment:fixed}
+  .logo{font-family:inherit;font-style:normal;font-weight:900;transform:none;background:none;color:#1f2a5c;filter:none;text-shadow:0 2px 0 #fff,0 0 12px #fff}
+  .sub{color:#7a5cf0;font-weight:bold} p{color:#3b4680} h2{color:#1f2a5c}
+  .w{border:none;background:#fff;color:#1f2a5c;box-shadow:0 3px 0 rgba(31,42,92,.18)}
+  .w:nth-child(5n+1){background:#ff5a5f;color:#fff}.w:nth-child(5n+2){background:#7a5cf0;color:#fff}.w:nth-child(5n+3){background:#12b79a;color:#fff}.w:nth-child(5n+4){background:#2f8fff;color:#fff}.w:nth-child(5n+5){background:#ffb400;color:#fff}
+  .msg{color:#e8334f} .count{color:#e06a00} .err{color:#c62828}
   body.combo #v-star{display:block;padding-top:0}
   body.combo #v-star h2{font-size:18px;margin-top:0}
   body.combo #v-star #kdesc{display:none}
@@ -138,8 +145,9 @@ function sendWord(i,btn){
 }
 // 같은 버튼으로 별(황금별) · 장미(2학년) · 하트(1학년) 보내기
 const KIND={ star:{t:'⭐ 황금별에 별을 보내요',d:'누를 때마다 무대 하늘에 노란 별이 떠요.<br>많이 누를수록 하늘이 더 반짝이고,<br>모두의 별이 모여 황금별이 됩니다!',b:'★',e:'⭐',u:'내가 보낸 별',bg:'',col:''},
+  cap:{t:'🎓 학사모도 던져 주세요',d:'누를 때마다 무대 화면에<br>학사모가 날아올라요.<br>모두의 학사모가 모여 커다란 학사모가 됩니다!',b:'🎓',e:'🎓',u:'내가 던진 학사모',bg:'radial-gradient(circle,#ffffff,#cfe6ff 55%,#6fa8ff)',col:'#1f2a5c'},
   ruby:{t:'🌹 장미도 보내 주세요',d:'누를 때마다 무대 화면에<br>반짝이는 분홍 장미가 피어요.<br>모두의 장미가 모여 커다란 장미가 됩니다!',b:'🌹',e:'🌹',u:'내가 보낸 장미',bg:'radial-gradient(circle,#ffffff,#ffb3cf 55%,#e85a9c)',col:'#fff'},
-  heart:{t:'💗 하트도 보내 주세요',d:'누를 때마다 무대 화면에<br>하트가 떠올라요.<br>모두의 하트가 모여 커다란 하트가 됩니다!',b:'♥',e:'💗',u:'내가 보낸 하트',bg:'radial-gradient(circle,#fff0f5,#ff6fa5 55%,#c2185b)',col:'#fff'} };
+  heart:{t:'💗 하트도 보내 주세요',d:'누를 때마다 무대 화면에<br>하트가 떠올라요.<br>모두의 하트가 모여 커다란 하트가 됩니다!',b:'♥',e:'💗',u:'내가 보낸 하트',bg:'radial-gradient(circle,#ffd9d6,#ff7a7f 55%,#e8334f)',col:'#fff'} };
 let kind='star';
 function setKind(k){ if(!KIND[k]) k='star'; if(k===kind) return; kind=k; const o=KIND[k]; mine=0; pending=0; $('mine').textContent=0;
   $('ktitle').textContent=o.t; $('kdesc').innerHTML=o.d; $('starBtn').textContent=o.b; $('kunit').textContent=o.u; $('starBtn').style.background=o.bg; $('starBtn').style.color=o.col; }
