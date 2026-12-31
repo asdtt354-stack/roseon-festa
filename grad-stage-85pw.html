@@ -2604,8 +2604,9 @@ const CAPS=[INK,VIO,'#0e8f7a'].map(col=>{ const c=document.createElement('canvas
 /* ================= 객석 참여 효과 (학사모 · 하트) ================= */
 const FX = { roses:[], hearts:[], claps:[], words:null, big:null, bigT:0 };
 function sidePos(){ let px=rand(.04,.96), py=rand(.08,.58); for(let q=0;q<6 && px>.25 && px<.75 && py>.1 && py<.62;q++){ px=rand(.04,.96); py=rand(.08,.58); } return [px,py]; }
-function addRose(n,flash){ for(let k=0;k<n;k++){ if(FX.roses.length>=170){ FX.roses[Math.floor(rand(0,FX.roses.length))].flash=1; continue; } const [px,py]=sidePos();
-    FX.roses.push({x:px*W,y:flash?H*.7:py*H,ty:py*H,r:H*rand(.03,.05),c:Math.floor(rand(0,3)),p:rand(0,6.28),sp:rand(1.5,4),age:0,flash:flash?1:0}); } }
+// 학사모: 던져 올라갔다가 몇 초 뒤 사라짐 (쌓이지 않음). 말풍선 자리(맨 가장자리)는 피해서, 가운데 글자 바로 옆 두 줄에 뜸
+function addRose(n,flash,wide){ for(let k=0;k<n;k++){ if(FX.roses.length>=(wide?110:28)) break; let px,py; if(wide) [px,py]=sidePos(); else { px=Math.random()<.5?rand(.185,.255):rand(.745,.815); py=rand(.13,.56); }
+    FX.roses.push({life:rand(4.5,6.5),x:px*W,y:flash?H*.7:py*H,ty:py*H,r:H*rand(.024,.036),c:Math.floor(rand(0,3)),p:rand(0,6.28),sp:rand(1.5,4),age:0,flash:flash?1:0}); } }
 function addHeart(n,flash){ for(let k=0;k<n;k++){ if(FX.hearts.length>=170){ FX.hearts[Math.floor(rand(0,FX.hearts.length))].flash=1; continue; } const [px,py]=sidePos();
     FX.hearts.push({x:px*W,y:flash?H*.68:py*H,ty:py*H,r:H*rand(.02,.038),c:Math.floor(rand(0,3)),p:rand(0,6.28),age:0,flash:flash?1:0}); } }
 function addSideHeart(n){ for(let k=0;k<n;k++){ if(FX.claps.length>=160) break; const left=Math.random()<.5;
@@ -2613,16 +2614,17 @@ function addSideHeart(n){ for(let k=0;k<n;k++){ if(FX.claps.length>=160) break; 
 function drawSideHearts(t,dt){ for(const c of FX.claps){ c.age+=dt; c.y-=c.vy*dt; const a=Math.sin(clamp(c.age/c.l)*Math.PI), x=c.x+Math.sin(t*2+c.p)*H*.012, sz=c.r*(1+A.env*.2);
     glowDot(x,c.y,sz*2,'255,130,180',a*.35); ctx.globalAlpha=a; ctx.drawImage(HEARTS[c.c],x-sz,c.y-sz,sz*2,sz*2); ctx.globalAlpha=1; }
   FX.claps=FX.claps.filter(c=>c.age<c.l); }
-function startBig(kind){ const arr=kind==='rose'?FX.roses:FX.hearts; while(arr.length<110) kind==='rose'?addRose(1,false):addHeart(1,false);
+function startBig(kind){ const arr=kind==='rose'?FX.roses:FX.hearts; if(kind==='rose') arr.forEach(o=>o.life=1e9); while(arr.length<110) kind==='rose'?addRose(1,false,true):addHeart(1,false); if(kind==='rose') arr.forEach(o=>o.life=1e9);
   const cx=W/2, cy=H*.38, n=arr.length;
   arr.forEach((o,i)=>{ o.sx=o.x; o.sy=o.y; o.g=1;
     if(kind==='rose'){ o.gx=cx+rand(-.04,.04)*H; o.gy=cy+rand(-.04,.04)*H; }
     else { const a=i/n*Math.PI*2, k=i%5<3?1:Math.sqrt(Math.random()), sc=H*.0135*k; o.gx=cx+16*Math.pow(Math.sin(a),3)*sc; o.gy=cy-H*.03-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*sc; } });
   FX.big=kind; FX.bigT=0; }
-function endBig(){ if(!FX.big) return; const arr=FX.big==='rose'?FX.roses:FX.hearts; arr.forEach(o=>{ if(o.g){ o.x=o.sx; o.y=o.sy; delete o.g; } }); FX.big=null; }
+function endBig(){ if(!FX.big) return; const k=FX.big, arr=k==='rose'?FX.roses:FX.hearts; arr.forEach(o=>{ if(o.g){ o.x=o.sx; o.y=o.sy; delete o.g; } }); FX.big=null; if(k==='rose') FX.roses=[]; }
 function drawItems(kind,t,dt){ const arr=kind==='rose'?FX.roses:FX.hearts, e=A.env, fin=FX.big===kind, gp=fin?ease(clamp(FX.bigT/3.5)):0, rose=IMG.rose;
   for(const o of arr){ o.age+=dt; if(o.flash>0) o.flash-=dt*1.2; let x=o.x,y=o.y,al=clamp(o.age*2);
     if(o.g){ x=lerp(o.sx,o.gx,gp); y=lerp(o.sy,o.gy,gp); if(kind==='rose') al*=1-gp*gp; }
+    else if(kind==='rose' && o.life<1e8) al*=clamp((o.life-o.age)/1.2);
     else if(kind==='heart'){ o.y+=(o.ty-o.y)*Math.min(1,dt*1.3); y=o.y+Math.sin(t*1.5+o.p)*H*.006; }
     const fl=Math.max(0,o.flash), sz=o.r*(1+fl*.8+e*.18);
     if(kind==='rose'){ let spin=0; if(!o.g){ o.y+=(o.ty-o.y)*Math.min(1,dt*2.2); y=o.y+Math.sin(t*1.5+o.p)*H*.005; spin=(o.y-o.ty)/H*9; }   // 아래에서 던져 올린 학사모
@@ -2630,6 +2632,7 @@ function drawItems(kind,t,dt){ const arr=kind==='rose'?FX.roses:FX.hearts, e=A.e
       const tw=.5+.5*Math.sin(t*o.sp+o.p); star4(x+sz*.9,y-sz*.9,sz*.45*tw,'#ffb400',al*tw); }
     else { if(fl>0) glowDot(x,y,sz*2.2,'255,120,170',al*fl*.7); ctx.globalAlpha=al; ctx.drawImage(HEARTS[o.c],x-sz,y-sz,sz*2,sz*2); ctx.globalAlpha=1; } }
 }
+function pruneCaps(){ if(FX.big!=='rose') FX.roses=FX.roses.filter(o=>o.age<o.life); }
 function drawBig(kind,t,dt){ // 멀리서 작게 시작해 관객 쪽으로 다가오듯 커짐
   FX.bigT+=dt; const e=A.env, tt=FX.bigT-(kind==='rose'?1.2:2.2), u=clamp(tt/2.6), cx=W/2, cy=H*.38; if(tt<=0) return 0;
   const back=1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2), k=(.1+1.15*back)*(1+.025*Math.sin(t*2.2)), a=clamp(tt/.7);
@@ -2750,7 +2753,7 @@ function drawStep(st,t,dt){
     if((A.hit||Math.random()<dt*1.5) && PF.notes.length<50) PF.notes.push({x:rand(.2,.8)*W,y:H*.64,vy:rand(40,90),l:rand(3,5),age:0,s:rand(.8,1.5),ch:['♪','♫','♩'][Math.floor(rand(0,3))],p:rand(0,6.28),c:Math.floor(rand(0,5))});
     ctx.save(); ctx.textAlign='center'; for(const n of PF.notes){ n.age+=dt; n.y-=n.vy*dt; ctx.globalAlpha=Math.sin(clamp(n.age/n.l)*Math.PI)*.9; ctx.fillStyle=PASTEL[(n.c||0)%6]; ctx.font=`${Math.round(H*.06*n.s)}px serif`; ctx.fillText(n.ch,n.x+Math.sin(t*2+n.p)*20,n.y); } ctx.restore(); PF.notes=PF.notes.filter(n=>n.age<n.l);
     return; }
-  if(st.kind==='diploma'){ bg('plum',t,dt); header(st); drawItems('rose',t,dt);
+  if(st.kind==='diploma'){ bg('plum',t,dt); header(st); pruneCaps(); drawItems('rose',t,dt);
     if(st.big){ drawBig('rose',t,dt); text("졸업을 축하합니다",cx,H*.14,H*.09,INK,{max:W*.6}); }
     else { text("졸업장 수여",cx,H*.185,H*.07,'#0fa58b',{}); const [mn,mN,md]=drawMosaic(`졸업생 ${CONFIG.grads}명`,cx,H*.35,H*.17,W*.48,t,dt,false); text("대표 3학년 1반 정인서",cx,H*.495,H*.05,SUBC,{max:W*.48});
       text(md?"모두의 학사모로 완성했어요!":`학사모 조각 ${mn} / ${mN}`,cx,H*.56,H*.03,md?'#e06a00':SUBC,{font:SANS,sw:.2,shadow:false}); }
