@@ -2492,7 +2492,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('40px "Jua"','졸�
 // 색: 하늘 · 크림 · 산호 · 노랑 · 민트 · 보라 (축제의 어두운 장미색과 다르게, 밝은 축하 분위기)
 const INK='#1f2a5c', CORAL='#ff5a5f', SUN='#ffb400', MINT='#12b79a', VIO='#7a5cf0', BLUE='#2f8fff', PARTY=[CORAL,SUN,MINT,VIO,BLUE];
 // 글자 색: 진한 남색(위는 파랑으로 살짝 밝게) + 포인트 분홍 + 보조 파랑, 세 가지만
-const ACC='#f0437f', SUBC='#2f5fd0';
+const ACC='#b8790c', SUBC='#2f5fd0';   // 포인트: 깊은 금색 (남색 + 금색)
 function drawCover(img, zoom=1, alpha=1){ if(!img||!img.complete||!img.naturalWidth) return; const s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*zoom, w=img.naturalWidth*s, h=img.naturalHeight*s; ctx.globalAlpha=alpha; ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h); ctx.globalAlpha=1; }
 function shade(a,color='0,0,0'){ ctx.fillStyle=`rgba(${color},${a})`; ctx.fillRect(0,0,W,H); }
 function glowDot(x,y,r,color,a=1){ if(r<=0||a<=0) return; const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(${color},${a})`); g.addColorStop(.35,`rgba(${color},${a*.35})`); g.addColorStop(1,`rgba(${color},0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
