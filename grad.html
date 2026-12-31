@@ -90,6 +90,10 @@
   <div class="rose">🎓</div>
   <h2>졸업을 축하합니다!</h2>
   <p>함께 축하해 주셔서 고맙습니다.<br>제85회 졸업생의 새로운 시작을 응원합니다.</p>
+  <div id="memobox" style="display:none;margin-top:14px">
+    <img id="memoimg" alt="졸업식 기념 그림" style="width:100%;max-width:420px;border-radius:18px;box-shadow:0 6px 20px rgba(31,42,92,.25)">
+    <div><a id="memosave" download="제85회 졸업식 기념.png" style="display:inline-block;margin-top:14px;padding:14px 26px;border-radius:999px;background:#1f2a5c;color:#fff;font-weight:bold;font-size:17px;text-decoration:none">기념 그림 저장하기</a></div>
+  </div>
 </div>
 
 <div class="err" id="err"></div>
@@ -119,6 +123,27 @@ const FIREBASE = {
 
 const $=id=>document.getElementById(id);
 let db=null, words=[], cooldown=false, pending=0, mine=0, sentWords=0;
+// 내가 보낸 마음 (기념 그림에 넣음 · 이 휴대폰에만 저장)
+let MY={w:0,h:0,c:0}; try{ MY=Object.assign(MY,JSON.parse(localStorage.getItem('grad85_my')||'{}')); }catch(e){}
+function mySave(){ try{ localStorage.setItem('grad85_my',JSON.stringify(MY)); }catch(e){} }
+// 기념 그림: 무대에서 보낸 '오늘 모인 마음'으로 휴대폰에서 직접 그림
+function drawMemo(m){ const c=document.createElement('canvas'); c.width=1080; c.height=1350; const g=c.getContext('2d'), F='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  const bg=g.createLinearGradient(0,0,0,1350); bg.addColorStop(0,'#9be7d8'); bg.addColorStop(.4,'#dcf7ee'); bg.addColorStop(.75,'#fff6dc'); bg.addColorStop(1,'#ffe0cf'); g.fillStyle=bg; g.fillRect(0,0,1080,1350);
+  const PA=['#f29aa3','#ffc98a','#c3aaf5','#a5d39c','#e3b94a','#9ccdf5'];
+  for(let i=0;i<27;i++){ g.fillStyle=PA[i%6]; g.beginPath(); g.moveTo(i*40,0); g.lineTo(i*40+40,0); g.lineTo(i*40+20,58); g.fill(); }
+  [[90,300,0],[990,260,2],[70,820,1],[1010,760,4],[150,1180,5],[930,1150,3]].forEach(b=>{ g.strokeStyle='rgba(31,42,92,.35)'; g.lineWidth=2; g.beginPath(); g.moveTo(b[0],b[1]+62); g.lineTo(b[0]+6,b[1]+150); g.stroke(); const r=g.createRadialGradient(b[0]-16,b[1]-20,6,b[0],b[1],66); r.addColorStop(0,'#fff'); r.addColorStop(.25,PA[b[2]]); r.addColorStop(1,PA[b[2]]); g.fillStyle=r; g.beginPath(); g.ellipse(b[0],b[1],48,60,0,0,7); g.fill(); });
+  const T=(s,y,size,col,w)=>{ g.font=(w||'900')+' '+size+'px '+F; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=size*.16; g.strokeStyle='#fff'; g.strokeText(s,540,y,900); g.fillStyle=col; g.fillText(s,540,y,900); };
+  T('포항여자중학교',170,46,'#2f5fd0'); T('제85회 졸업식',265,104,'#1f2a5c'); T('2027. 1. 5.',350,40,'#2f5fd0','700'); T('졸업을 축하합니다',455,64,'#e06a00');
+  g.fillStyle='rgba(255,255,255,.82)'; g.beginPath(); g.roundRect(120,530,840,620,40); g.fill();
+  T('오늘 모인 마음',592,44,'#1f2a5c'); T('한마디 '+m.w+'  ·  하트 '+m.h+'  ·  학사모 '+m.c,662,42,'#f0437f');
+  let y=742; const top=(m.top||[]).slice(0,6); g.font='900 36px '+F;
+  for(let r=0;r<top.length;r+=2){ const row=top.slice(r,r+2), ws=row.map(t=>g.measureText(t[0]).width+56), tot=ws.reduce((a,b)=>a+b,0)+(row.length-1)*20; let x=540-tot/2;
+    row.forEach((t,i)=>{ g.fillStyle=['#ff5a5f','#7a5cf0','#12b79a','#2f8fff','#ffb400','#f0437f'][(r+i)%6]; g.beginPath(); g.roundRect(x,y-32,ws[i],64,32); g.fill(); g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t[0],x+ws[i]/2,y+2); x+=ws[i]+20; }); y+=82; }
+  const f=(m.f||[]), ft=f.reduce((a,b)=>a+b[2],0); if(ft>0){ y=Math.max(y,930)+8; T('졸업의 노래를 부르던 우리 마음',y,32,'#1f2a5c','700'); y+=44; let x=200; g.save(); g.beginPath(); g.roundRect(200,y,680,34,17); g.clip(); f.forEach(e=>{ const w=680*e[2]/ft; g.fillStyle=e[1]; g.fillRect(x,y,w+1,34); x+=w; }); g.restore();
+    g.font='700 26px '+F; g.textBaseline='middle'; x=200; f.forEach(e=>{ const w=680*e[2]/ft; if(w>90){ g.fillStyle=e[1]; g.textAlign='center'; g.fillText(e[0]+' '+Math.round(e[2]/ft*100)+'%',x+w/2,y+62,w-6); } x+=w; }); }
+  if(MY.w+MY.h+MY.c>0) T('내가 보낸 마음 · 한마디 '+MY.w+' · 하트 '+MY.h+' · 학사모 '+MY.c,1215,36,'#1f2a5c','700');
+  T('함께여서 빛났던 시간',1290,30,'#2f5fd0','700');
+  const url=c.toDataURL('image/png'); $('memoimg').src=url; $('memosave').href=url; $('memobox').style.display='block'; }
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 function show(v){ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v)); }
 let wake=null;   // 붉은 불빛 동안 화면이 꺼지지 않게
@@ -138,7 +163,7 @@ function sendWord(i,btn){
   if(sentWords>=5){ $('smsg').textContent='한마디는 순서마다 5개까지 보낼 수 있어요. 고맙습니다 🎓'; return; }
   cooldown=true; sentWords++; buzz(30);
   db.collection('roseon_words').add({w:i,t:TS()})
-    .then(()=>{ $('smsg').textContent='「'+words[i]+'」 보냈어요! 무대를 보세요 ✨'; })
+    .then(()=>{ $('smsg').textContent='「'+words[i]+'」 보냈어요! 무대를 보세요 ✨'; if(String(words[0]).indexOf('지금 마음')<0){ MY.w++; mySave(); } })
     .catch(()=>{ $('smsg').textContent='전송이 안 됐어요. 잠시 후 다시 눌러 주세요'; });
   document.querySelectorAll('.w').forEach(b=>b.disabled=true);
   setTimeout(()=>{ cooldown=false; document.querySelectorAll('.w').forEach(b=>b.disabled=false); },5000);
@@ -154,7 +179,7 @@ function setKind(k){ if(!KIND[k]) k='star'; if(k===kind) return; kind=k; const o
 function flyStar(x,y){ const s=document.createElement('div'); s.className='fly'; s.textContent=KIND[kind].e; s.style.left=(x-15)+'px'; s.style.top=(y-15)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),1300); }
 $('starBtn').addEventListener('pointerdown',ev=>{
   ev.preventDefault(); if(mine>=300) return;
-  pending=Math.min(30,pending+1); mine++; $('mine').textContent=mine; buzz(15); flyStar(ev.clientX,ev.clientY);
+  pending=Math.min(30,pending+1); mine++; $('mine').textContent=mine; buzz(15); flyStar(ev.clientX,ev.clientY); if(kind==='cap') MY.c++; else MY.h++; mySave();
 });
 setInterval(()=>{ if(pending>0 && db){ const n=pending; pending=0; db.collection('roseon_stars').add({n,t:TS()}).catch(()=>{}); } },6000);   // 6초마다 묶어서 보냄 (참여 인원이 많아 Firebase 쓰기 횟수를 아낌)
 
@@ -167,6 +192,7 @@ try{
     const btn=sc==='summer' ? (v.words||[]).find(w=>String(w)[0]==='@') : null;   // 한마디 화면 아래에 하트·장미 버튼
     if(btn) setKind(String(btn).slice(1)); document.body.classList.toggle('combo',!!btn);
     if(sc==='star') setKind(String((v.words||[])[0]||'#star').slice(1));
+    if(sc==='end' && (v.words||[])[0]==='#memo'){ try{ drawMemo(JSON.parse(v.words[1])); }catch(e){} }
     $('nowbox').style.display=v.now?'block':'none'; $('nowtxt').textContent=v.now||'';
     const glow = sc==='wait' && (v.words||[])[0]==='#glow';
     show(glow ? 'glow' : (['wait','summer','star','stardone','end'].includes(sc)?sc:'wait'));
