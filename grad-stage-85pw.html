@@ -2470,7 +2470,9 @@ add({no:8,  sec:"특별상 수여", label:"봉사상 22명", kind:"rows", part:"
 add({no:9,  sec:"대외상 수여", label:"대외상 수여", kind:"title", bg:"award", big:"대외상 수여"});
 add({no:9,  sec:"대외상 수여", label:"학교운영위원장상 주명서", kind:"award", part:"award", award:"학교운영위원장상", who:["3학년 3반 주명서"], note:"시상 · 구지훈 학교운영위원장님"});
 add({no:9,  sec:"대외상 수여", label:"동창회장상 정인서", kind:"award", part:"award", award:"동창회장상", who:["3학년 1반 정인서"], note:"시상 · 고동희 동창회장님"});
-add({no:9,  sec:"대외상 수여", label:"대외상 6명", kind:"rows", part:"award", award:"대외상", rows:OUTSIDE, wide:true});
+// 대외상: 한 명씩 보여 준 뒤 마지막에 전체 명단
+OUTSIDE.forEach(o=>add({no:9, sec:"대외상 수여", label:o[0]+" "+o[1].split(" ").pop(), kind:"award", part:"award", award:o[0], who:[o[1]]}));
+add({no:9,  sec:"대외상 수여", label:"대외상 전체 6명", kind:"rows", part:"award", award:"대외상", rows:OUTSIDE, wide:true});
 add({no:10, sec:"학교장 회고사", label:"학교장 회고사", kind:"title", bg:"navy", big:"학교장 회고사", sub:"송택경 교장선생님"});
 add({no:11, sec:"내빈 축사", label:"내빈 축사", kind:"title", bg:"navy", big:"내빈 축사", sub:"구지훈 학교운영위원장님"});
 add({no:12, sec:"교가 · 졸업의 노래", label:"교가 제창", kind:"lyrics", cap:"교가 제창", lyrics:SCHOOL_SONG, audio:"school"});
@@ -2497,6 +2499,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('40px "Jua"','졸�
 // 색: 하늘 · 크림 · 산호 · 노랑 · 민트 · 보라 (축제의 어두운 장미색과 다르게, 밝은 축하 분위기)
 const INK='#1f2a5c', CORAL='#ff5a5f', SUN='#ffb400', MINT='#12b79a', VIO='#7a5cf0', BLUE='#2f8fff', PARTY=[CORAL,SUN,MINT,VIO,BLUE], PASTEL=['#f29aa3','#ffc98a','#c3aaf5','#a5d39c','#e3b94a','#9ccdf5'];
 // 글자 색: 진한 남색(위는 파랑으로 살짝 밝게) + 포인트 분홍 + 보조 파랑, 세 가지만
+const AWC='#2f5fd0';   // 상 이름 글자 색 (파랑)
 let ACC='#1c2f86'; const SUBC='#2f5fd0';   // 포인트: 깊은 금색 (남색 + 금색)
 function drawCover(img, zoom=1, alpha=1){ if(!img||!img.complete||!img.naturalWidth) return; const s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*zoom, w=img.naturalWidth*s, h=img.naturalHeight*s; ctx.globalAlpha=alpha; ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h); ctx.globalAlpha=1; }
 function shade(a,color='0,0,0'){ ctx.fillStyle=`rgba(${color},${a})`; ctx.fillRect(0,0,W,H); }
@@ -2732,13 +2735,13 @@ function drawStep(st,t,dt){
     return; }
   if(st.kind==='award' || st.kind==='rows'){ bg('award',t,dt); header(st);
     // 명단은 가운데(화면의 19%~81%), 키워드·하트·QR은 양옆
-    text(st.award,cx,H*.175,H*.08,'#e06a00',{max:W*.6}); underline(H*.232,W*.26,SUN);
+    text(st.award,cx,H*.175,H*.08,AWC,{max:W*.6}); underline(H*.232,W*.26,SUN);
     if(st.kind==='award'){ st.who.forEach((w,i)=>text(w,cx,H*(.38+i*.13),H*.135,INK,{max:W*.6}));
       if(st.note) text(st.note,cx,H*.525,H*.048,SUBC,{font:SANS,max:W*.6}); }
     else { if(st.note) text(st.note,cx,H*.272,H*.036,SUBC,{font:SANS,max:W*.6});
       const n=st.rows.length, y0=H*(st.note?.335:.3), dy=Math.min(H*.08,(H*.625-y0)/Math.max(n-1,1)), fs=Math.min(H*.058,dy*.98);
       const lx=W*.195, nx=st.wide?W*.47:W*.255;
-      st.rows.forEach((r,i)=>{ const y=y0+i*dy; text(r[0],lx,y,fs*(st.wide?.95:.9),'#e06a00',{align:'left',max:st.wide?W*.26:W*.05,sw:.12,shadow:false}); text(r[1],nx,y,fs,INK,{align:'left',max:W*.815-nx,sw:.12,shadow:false}); }); }
+      st.rows.forEach((r,i)=>{ const y=y0+i*dy; text(r[0],lx,y,fs*(st.wide?.95:.9),AWC,{align:'left',max:st.wide?W*.26:W*.05,sw:.12,shadow:false}); text(r[1],nx,y,fs,INK,{align:'left',max:W*.815-nx,sw:.12,shadow:false}); }); }
     stageGuard(); drawSideHearts(t,dt); FW.draw(t,dt); return; }
   if(st.kind==='lyrics'){ bg('navy',t,dt); header(st); text(st.cap,cx,H*.175,H*.06,ACC);
     st.lyrics.forEach((l,i)=>text(l,cx,H*(.285+i*.092),H*.07,INK,{max:W*.62})); return; }
