@@ -2606,7 +2606,8 @@ function bg(kind,t,dt){
     grad([[0,'#9be7d8'],[.4,'#dcf7ee'],[.72,'#fff6dc'],[1,'#ffe0cf']]); sunRays(t,'255,255,255',.25); softConfetti(t,dt); balloons(t,dt,30); }
   else if(kind==='dark'){ ctx.fillStyle='#03050d'; ctx.fillRect(0,0,W,H); }
 }
-function header(st){ if(!st.no) return; const s=`식순 ${st.no} / ${TOTAL_NO}`; ctx.save(); ctx.font=`bold ${Math.round(H*.026)}px ${SANS}`; const w=ctx.measureText(s).width+H*.04, x=W/2, y=H*.098;
+function header(st){ return;   // 식순 번호 표시는 쓰지 않음 (진행자 안내창에만 나옴)
+  if(!st.no) return; const s=`식순 ${st.no} / ${TOTAL_NO}`; ctx.save(); ctx.font=`bold ${Math.round(H*.026)}px ${SANS}`; const w=ctx.measureText(s).width+H*.04, x=W/2, y=H*.098;
   ctx.fillStyle=INK; ctx.beginPath(); ctx.roundRect(x-w/2,y-H*.022,w,H*.044,H*.022); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,x,y+1); ctx.restore(); }
 // 무대 위에 사람이 서는 순서: 화면 아래쪽을 어둡게 (빔프로젝터 눈부심 줄이기)
 function stageGuard(){ const g=ctx.createLinearGradient(0,H*.6,0,H*.75); g.addColorStop(0,'rgba(10,14,44,0)'); g.addColorStop(1,'rgba(10,14,44,.96)'); ctx.fillStyle=g; ctx.fillRect(0,H*.6,W,H*.4); }
@@ -2765,8 +2766,7 @@ function drawStep(st,t,dt){
     text(st.award,cx,H*.16,H*.068,AWC,{max:W*.6}); underline(H*.208,W*.26,SUN);
     if(st.kind==='award'){      // 한 명: 반은 위에 작게, 이름은 아주 크게
       st.who.forEach((w,i)=>{ const k=w.lastIndexOf(' '), cls=k>0?w.slice(0,k):'', nm=k>0?w.slice(k+1):w; if(cls) text(cls,cx,H*.285,H*.066,AWC,{max:W*.6}); text(nm,cx,H*.43,H*.23,INK,{max:W*.6,sw:.09}); });
-      if(st.note) text(st.note,cx,H*.572,H*.05,AWC,{max:W*.6});
-      if(st.count) text(st.count,cx,H*.575,H*.034,AWC,{font:SANS,sw:.2,shadow:false}); }
+      if(st.note) text(st.note,cx,H*.572,H*.05,AWC,{max:W*.6}); }
     else if(st.wide && st.rows.length<=3){      // 두세 줄: 상 이름 아래에 이름을 크게
       if(st.note) text(st.note,cx,H*.25,H*.034,AWC,{font:SANS,max:W*.6});
       const n=st.rows.length, top=H*(st.note?.325:.3), gap=(H*.6-top)/n;
