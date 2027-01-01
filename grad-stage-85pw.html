@@ -80,7 +80,7 @@
         <tr><th>국민의례</th><td>경례 → 애국가 → 묵념. 세 화면 모두 태극기만 가득. 단계마다 <k>Enter</k>로 음원 재생</td></tr>
         <tr><th>내빈 소개</th><td>사회자가 호명할 때마다 <k>→</k> (6분) → 내빈 모두</td></tr>
         <tr><th>졸업장 수여</th><td>휴대폰: <b>축하 한마디 + 학사모 던지기</b>. 학사모가 모일수록 「졸업생 245명」 글자에 색 조각이 채워지고, 다 차면 무지갯빛이 됨. 끝나면 <k>→</k> 큰 학사모</td></tr>
-        <tr><th>상장 수여</th><td>수상자가 상을 받으면 <k>Enter</k> → 하트와 풍선이 날아오름 (화면마다). 명단은 가운데, <k>Q</k>로 양쪽 QR. 휴대폰: <b>축하 한마디 + 하트</b> (양옆에서 올라감)</td></tr>
+        <tr><th>상장 수여</th><td>공로상·봉사상은 이름을 부를 때마다 <k>→</k>로 한 명씩 크게, 다 부르면 전체 명단(2화면). 수상자가 상을 받으면 <k>Enter</k> → 하트와 풍선이 날아오름 (화면마다). 명단은 가운데, <k>Q</k>로 양쪽 QR. 휴대폰: <b>축하 한마디 + 하트</b> (양옆에서 올라감)</td></tr>
         <tr><th>교가 · 졸업의 노래</th><td><k>Enter</k>로 음원 재생. 졸업의 노래는 밤하늘 조명 화면. 가사는 그 화면에서 <k>L</k>로 미리 붙여 넣어 두면, <k>Enter</k>로 음원을 틀 때 박자에 맞춰 저절로 넘어감. 휴대폰: <b>지금 마음 고르기</b> (고른 비율대로 배경 색이 물듦)</td></tr>
         <tr><th>피날레</th><td>폐식사 뒤 <k>→</k>. 휴대폰: <b>축하 한마디 + 하트</b>. <k>→</k> 큰 하트 → <k>→</k> 마침 화면(휴대폰에 <b>기념 그림</b>이 뜸)</td></tr>
       </table>
@@ -2451,7 +2451,7 @@ add({sec:"식전 공연", label:"오케스트라 연주", kind:"perf", mode:"orc
 add({sec:"식전 공연", label:"유로비트 공연", kind:"perf", mode:"euro", part:"perf"});
 add({sec:"식전 공연", label:"밴드 공연", kind:"perf", mode:"band", part:"perf"});
 add({no:1,  sec:"개식사", label:"개식사", kind:"title", bg:"navy", big:CONFIG.title, sub:"개 식 사"});
-add({no:2,  sec:"국민의례", label:"국민의례", kind:"title", bg:"navy", big:"국민의례"});
+add({no:2,  sec:"국민의례", label:"국민의례", kind:"title", bg:"navy", noBal:true, big:"국민의례"});
 add({no:2,  sec:"국민의례", label:"국기에 대한 경례", kind:"flag", cap:"국기에 대한 경례", audio:"salute"});
 add({no:2,  sec:"국민의례", label:"애국가 제창 (1절)", kind:"flag", cap:"애국가 제창", lyrics:ANTHEM, audio:"anthem"});
 add({no:2,  sec:"국민의례", label:"묵념", kind:"silence", audio:"silence"});
@@ -2471,6 +2471,9 @@ add({no:8,  sec:"특별상 수여", label:"특별상 수여", kind:"title", bg:"
 function nameLines(rows){ const out=[]; rows.forEach(r=>{ const ns=r[1].split(' · '); for(let i=0;i<ns.length;i+=4) out.push({cls:r[0], first:i===0, row:[i===0?r[0]:'', ns.slice(i,i+4).join(' · ')]}); }); return out; }
 function pagesOf(rows){ const L=nameLines(rows), half=Math.ceil(L.length/2); let cut=half; while(cut<L.length && !L[cut].first) cut++; return L.length<=6?[L.map(x=>x.row)]:[L.slice(0,cut).map(x=>x.row),L.slice(cut).map(x=>x.row)]; }
 [["공로상",MERIT,"이상 27명 · 대표 3학년 6반 손효주"],["봉사상",SERVICE,"이상 22명 · 대표 3학년 9반 박지원"]].forEach(([nm,rows,note])=>{ const pg=pagesOf(rows);
+  // 이름을 부를 때는 한 명씩 크게, 다 부른 뒤에 전체 명단
+  const all=[]; rows.forEach(r=>r[1].split(' · ').forEach(n=>all.push([r[0],n])));
+  all.forEach(([cls,n],i)=>add({no:8, sec:"특별상 수여", label:`${nm} ${cls} ${n} (${i+1}/${all.length})`, kind:"award", part:"award", award:nm, who:[`3학년 ${cls} ${n}`], count:`${i+1} / ${all.length}`}));
   pg.forEach((r,i)=>add({no:8, sec:"특별상 수여", label:nm+(pg.length>1?` (${i+1}/${pg.length})`:''), kind:"rows", part:"award", award:nm+(pg.length>1?` (${i+1}/${pg.length})`:''), rows:r, note})); });
 add({no:9,  sec:"대외상 수여", label:"대외상 수여", kind:"title", bg:"award", big:"대외상 수여"});
 add({no:9,  sec:"대외상 수여", label:"학교운영위원장상 주명서", kind:"award", part:"award", award:"학교운영위원장상", who:["3학년 3반 주명서"], note:"시상 · 구지훈 학교운영위원장님"});
@@ -2593,9 +2596,10 @@ function sunRays(t,col,a){ ctx.save(); ctx.translate(W/2,-H*.1); ctx.rotate(Math
 function grad(stops){ const g=ctx.createLinearGradient(0,0,0,H); stops.forEach(([o,c])=>g.addColorStop(o,c)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
 const CONF2=[]; for(let i=0;i<70;i++) CONF2.push({x:Math.random(),y:Math.random(),v:rand(.03,.09),r:rand(.006,.012),c:i%6,p:rand(0,6.28),sp:rand(2,5)});
 function softConfetti(t,dt,n=70){ for(let i=0;i<n;i++){ const b=CONF2[i]; b.y+=b.v*dt; if(b.y>.7){ b.y=-.03; b.x=Math.random(); } ctx.save(); ctx.translate((b.x+Math.sin(t+b.p)*.01)*W,b.y*H); ctx.rotate(t*b.sp+b.p); ctx.globalAlpha=.95*clamp((.7-b.y)*6); ctx.fillStyle=PASTEL[b.c%6]; const r=b.r*H; i%3?ctx.fillRect(-r,-r*.4,r*2,r*.8):(ctx.beginPath(),ctx.arc(0,0,r*.6,0,7),ctx.fill()); ctx.restore(); } }
+let NOBAL=false;   // 국민의례 제목 화면처럼 풍선 없이 차분하게 보여 줄 때
 function bg(kind,t,dt){
   if(kind==='navy'){            // 의식 · 말씀: 맑은 하늘
-    grad([[0,'#8fd3ff'],[.45,'#d9f1ff'],[.75,'#fff8e6'],[1,'#ffe9c7']]); sunRays(t,'255,255,255',.22); clouds(t,dt); balloons(t,dt,14); }
+    grad([[0,'#8fd3ff'],[.45,'#d9f1ff'],[.75,'#fff8e6'],[1,'#ffe9c7']]); sunRays(t,'255,255,255',.22); clouds(t,dt); if(!NOBAL) balloons(t,dt,14); }
   else if(kind==='award'){      // 상장 수여: 햇살 같은 노랑 + 금빛 반짝임
     grad([[0,'#fff3b8'],[.4,'#fffbe8'],[.7,'#ffe6c4'],[1,'#ffd3b0']]); sunRays(t,'255,196,60',.2); sparkle(t,['#ffb400','#ff8a3d','#ffffff']); }
   else if(kind==='plum'){       // 졸업장 · 노래 · 피날레: 민트 하늘 + 풍선 + 색종이
@@ -2734,7 +2738,7 @@ function drawStep(st,t,dt){
     if(st.end){ const m=memo(); if(m.w+m.h+m.c>0) text(`오늘 모인 마음 · 한마디 ${m.w} · 하트 ${m.h} · 학사모 ${m.c}`,cx,H*.625,H*.036,'#e06a00',{font:SANS,sw:.2,shadow:false,max:W*.62}); }
     return; }
   if(st.kind==='perf'){ drawPerf(st,t,dt); drawSideHearts(t,dt); FW.draw(t,dt); return; }
-  if(st.kind==='title'){ bg(st.bg,t,dt); header(st);
+  if(st.kind==='title'){ NOBAL=!!st.noBal; bg(st.bg,t,dt); NOBAL=false; header(st);
     const ac=st.bg==='award'?AWC:st.bg==='plum'?'#0fa58b':ACC;   // 상장 순서의 작은 글자는 상 이름과 같은 파랑
     text(st.big,cx,H*.31,H*.17,INK,{max:W*.62}); underline(H*.425,W*.2,ac);
     if(st.sub) text(st.sub,cx,H*.5,H*.062,ac,{max:W*.62});
@@ -2758,7 +2762,8 @@ function drawStep(st,t,dt){
     text(st.award,cx,H*.16,H*.068,AWC,{max:W*.6}); underline(H*.208,W*.26,SUN);
     if(st.kind==='award'){      // 한 명: 반은 위에 작게, 이름은 아주 크게
       st.who.forEach((w,i)=>{ const k=w.lastIndexOf(' '), cls=k>0?w.slice(0,k):'', nm=k>0?w.slice(k+1):w; if(cls) text(cls,cx,H*.285,H*.066,AWC,{max:W*.6}); text(nm,cx,H*.43,H*.23,INK,{max:W*.6,sw:.09}); });
-      if(st.note) text(st.note,cx,H*.572,H*.05,AWC,{max:W*.6}); }
+      if(st.note) text(st.note,cx,H*.572,H*.05,AWC,{max:W*.6});
+      if(st.count) text(st.count,cx,H*.575,H*.034,AWC,{font:SANS,sw:.2,shadow:false}); }
     else if(st.wide && st.rows.length<=3){      // 두세 줄: 상 이름 아래에 이름을 크게
       if(st.note) text(st.note,cx,H*.25,H*.034,AWC,{font:SANS,max:W*.6});
       const n=st.rows.length, top=H*(st.note?.325:.3), gap=(H*.6-top)/n;
