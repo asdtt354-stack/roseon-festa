@@ -81,7 +81,7 @@
         <tr><th>내빈 소개</th><td>사회자가 호명할 때마다 <k>→</k> (6분) → 내빈 모두</td></tr>
         <tr><th>졸업장 수여</th><td>휴대폰: <b>축하 한마디 + 학사모 던지기</b>. 학사모가 모일수록 「졸업생 245명」 글자에 색 조각이 채워지고, 다 차면 무지갯빛이 됨. 끝나면 <k>→</k> 큰 학사모</td></tr>
         <tr><th>상장 수여</th><td>공로상·봉사상은 이름을 부를 때마다 <k>→</k>로 한 명씩 크게, 다 부르면 전체 명단(2화면). 수상자가 상을 받으면 <k>Enter</k> → 하트와 풍선이 날아오름 (화면마다). 명단은 가운데, <k>Q</k>로 양쪽 QR. 휴대폰: <b>축하 한마디 + 하트</b> (양옆에서 올라감)</td></tr>
-        <tr><th>교가 · 졸업의 노래</th><td><k>Enter</k>로 음원 재생. 졸업의 노래는 밤하늘 조명 화면. 가사는 그 화면에서 <k>L</k>로 미리 붙여 넣어 두면, <k>Enter</k>로 음원을 틀 때 박자에 맞춰 저절로 넘어감. 휴대폰: <b>지금 마음 고르기</b> (고른 비율대로 배경 색이 물듦)</td></tr>
+        <tr><th>교가 · 졸업의 노래</th><td><k>Enter</k>로 음원 재생. 졸업의 노래는 밤하늘 조명 화면. 가사는 그 화면에서 <k>L</k>로 미리 붙여 넣어 두면, <k>Enter</k>로 음원을 틀 때 박자에 맞춰 저절로 넘어감. 노래가 끝나면 <k>→</k>로 바로 폐식사. (가사를 손으로 넘기려면 <k>↓</k> <k>↑</k>) 휴대폰: <b>지금 마음 고르기</b> (고른 비율대로 배경 색이 물듦)</td></tr>
         <tr><th>피날레</th><td>폐식사 뒤 <k>→</k>. 휴대폰: <b>축하 한마디 + 하트</b>. <k>→</k> 큰 하트 → <k>→</k> 마침 화면(휴대폰에 <b>기념 그림</b>이 뜸)</td></tr>
       </table>
       <p class="tip">💡 다음에 무엇이 나올지는 안내창 초록 글씨 「→ 다음」에 항상 보여요.</p>
@@ -2891,7 +2891,7 @@ LYR.src = LYR.pages.length ? '이 컴퓨터' : '';
 fetch('grad-audio/song.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(tx=>{ LYR.file=tx||''; if(!LYR.pages.length && tx && tx.trim() && tx.trim()[0]!=='<'){ lyrParse(tx); LYR.src='사이트 파일'; } }).catch(()=>{});
 function lyrOpen(){ LYR.open=true; let d=document.getElementById('lyrbox');
   if(!d){ d=document.createElement('div'); d.id='lyrbox'; d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,14,44,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;color:#fff';
-    d.innerHTML='<div style="font-size:20px;font-weight:bold;margin-bottom:8px">졸업의 노래 가사 넣기</div><div style="font-size:14px;opacity:.85;margin-bottom:10px;text-align:center">가사를 붙여 넣으세요. <b>한 줄이 한 화면</b>이 됩니다 (1절 16줄). 음원(Enter)을 틀면 박자에 맞춰 저절로 넘어가고, → 키로 직접 넘길 수도 있어요.<br>이 컴퓨터의 이 브라우저에만 저장됩니다.</div><textarea id="lyrta" style="width:60vw;height:55vh;font-size:16px;padding:10px;border-radius:8px"></textarea><div style="margin-top:10px"><button id="lyrsave" style="font-size:16px;padding:8px 22px;margin-right:8px">저장</button><button id="lyrdown" style="font-size:16px;padding:8px 22px;margin-right:8px">song.txt로 내려받기</button><button id="lyrcancel" style="font-size:16px;padding:8px 22px">취소</button></div><div style="font-size:13px;opacity:.8;margin-top:10px;text-align:center">다른 컴퓨터에서도 나오게 하려면: 내려받은 <b>song.txt</b>를 깃허브 roseon-festa 저장소의 <b>grad-audio</b> 폴더에 올리세요.</div>';
+    d.innerHTML='<div style="font-size:20px;font-weight:bold;margin-bottom:8px">졸업의 노래 가사 넣기</div><div style="font-size:14px;opacity:.85;margin-bottom:10px;text-align:center">가사를 붙여 넣으세요. <b>한 줄이 한 화면</b>이 됩니다 (1절 16줄). 음원(Enter)을 틀면 박자에 맞춰 저절로 넘어가요. 음원 없이 부를 때는 ↓ ↑ 키로 직접 넘깁니다.<br>이 컴퓨터의 이 브라우저에만 저장됩니다.</div><textarea id="lyrta" style="width:60vw;height:55vh;font-size:16px;padding:10px;border-radius:8px"></textarea><div style="margin-top:10px"><button id="lyrsave" style="font-size:16px;padding:8px 22px;margin-right:8px">저장</button><button id="lyrdown" style="font-size:16px;padding:8px 22px;margin-right:8px">song.txt로 내려받기</button><button id="lyrcancel" style="font-size:16px;padding:8px 22px">취소</button></div><div style="font-size:13px;opacity:.8;margin-top:10px;text-align:center">다른 컴퓨터에서도 나오게 하려면: 내려받은 <b>song.txt</b>를 깃허브 roseon-festa 저장소의 <b>grad-audio</b> 폴더에 올리세요.</div>';
     document.body.appendChild(d);
     document.getElementById('lyrsave').onclick=()=>{ const v=document.getElementById('lyrta').value; try{ localStorage.setItem('grad85_song',v); }catch(e){} lyrParse(v); LYR.src=v.trim()?'이 컴퓨터':''; if(!v.trim() && LYR.file && LYR.file.trim()[0]!=='<'){ lyrParse(LYR.file); LYR.src='사이트 파일'; } lyrClose(); };
     document.getElementById('lyrdown').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([document.getElementById('lyrta').value],{type:'text/plain;charset=utf-8'})); a.download='song.txt'; a.click(); };
@@ -2907,8 +2907,9 @@ function secStart(dir){ let i=cur; if(dir>0){ while(i<STEPS.length-1 && STEPS[i]
 window.addEventListener('keydown',ev=>{ if(!started) return; const k=ev.key;
   if(LYR.open){ if(k==='Escape') lyrClose(); return; }
   if(STEPS[cur].kind==='song'){ if(k==='l'||k==='L'||k==='ㅣ'){ ev.preventDefault(); lyrOpen(); return; }
-    if(!ev.shiftKey && (k==='ArrowRight'||k==='PageDown') && LYR.page<LYR.pages.length){ LYR.page++; return; }     // 0=제목, 1..n=가사
-    if(!ev.shiftKey && (k==='ArrowLeft'||k==='PageUp') && LYR.page>0){ LYR.page--; return; } }
+    // → 는 항상 다음 식순으로. 가사를 손으로 넘기고 싶을 때(음원 없이 부를 때)만 ↓ ↑ 를 씀
+    if(k==='ArrowDown'){ ev.preventDefault(); if(LYR.page<LYR.pages.length) LYR.page++; return; }
+    if(k==='ArrowUp'){ ev.preventDefault(); if(LYR.page>0) LYR.page--; return; } }
   if(k==='ArrowRight'||k==='PageDown'){ ev.shiftKey?secStart(1):go(cur+1); }
   else if(k==='ArrowLeft'||k==='PageUp'){ ev.shiftKey?secStart(-1):go(cur-1); }
   else if(k==='Home'){ go(0); }
@@ -2932,7 +2933,7 @@ function drawHUD(){ hud.style.display=hudOn?'block':'none'; document.body.classL
   const s=STEPS[cur], n=STEPS[cur+1], au=s.audio;
   hud.innerHTML=`<b>${s.no?'식순 '+s.no+' · ':''}${s.sec}</b><br>${cur+1}/${STEPS.length} : ${s.label}`+
    (n?`<br><span style="color:#86efac">→ 다음: <b>${n.sec===s.sec?n.label:n.sec+' · '+n.label}</b></span>`:'<br><span style="color:#86efac">마지막 화면입니다</span>')+
-   (s.kind==='song'?`<div style="margin-top:6px;color:#86efac">가사 ${LYR.pages.length?LYR.pages.length+'줄('+LYR.src+') · 음원을 틀면 저절로 넘어감':'없음'} · <b>L</b> 가사 넣기</div>`+(LYR.pages.length&&LYR.pages.length!==CONFIG.songTimes.length?`<div style="color:#fca5a5">가사가 ${LYR.pages.length}줄이에요. 박자표는 ${CONFIG.songTimes.length}줄 기준 (줄 수를 맞춰 주세요)</div>`:''):'')+
+   (s.kind==='song'?`<div style="margin-top:6px;color:#86efac">가사 ${LYR.pages.length?LYR.pages.length+'줄('+LYR.src+') · Enter로 음원을 틀면 저절로 넘어감 · 손으로는 ↓ ↑':'없음'} · <b>L</b> 가사 넣기</div>`+(LYR.pages.length&&LYR.pages.length!==CONFIG.songTimes.length?`<div style="color:#fca5a5">가사가 ${LYR.pages.length}줄이에요. 박자표는 ${CONFIG.songTimes.length}줄 기준 (줄 수를 맞춰 주세요)</div>`:''):'')+
    (s.kind==='perf'?`<div style="margin-top:6px;color:#fde047">배경 빠르기 <b>${PERF.spd}배</b> · <b>↑</b> 빠르게 <b>↓</b> 느리게</div>`:'')+
    (s.part==='award'?`<div style="margin-top:6px;color:#fde047">🎈 상을 받은 뒤 <b>Enter</b> → 하트와 풍선</div>`:'')+
    (au?`<div style="margin-top:6px;color:${SND.playing?'#fde047':'#93c5fd'}">♪ ${CONFIG.audioName[au]} — ${CONFIG.audio[au]?(SND.playing?'<b>재생 중</b> (Enter로 멈춤)':'<b>Enter</b>로 재생'):'음원 없음'}</div>`:'')+
