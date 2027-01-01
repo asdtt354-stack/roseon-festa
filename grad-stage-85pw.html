@@ -2653,9 +2653,13 @@ function drawItems(kind,t,dt){ const arr=kind==='rose'?FX.roses:FX.hearts, e=A.e
 const BURST=[];
 function celebrate(){ for(let i=0;i<16;i++){ const left=i%2===0; BURST.push({k:i%3===0?'flower':'bal',x:(left?rand(.03,.2):rand(.8,.97)),y:rand(.66,.9),vy:rand(.16,.3),r:rand(.04,.06),c:Math.floor(rand(0,6)),p:rand(0,6.28),age:0,life:5}); }
   for(let i=0;i<36;i++){ const left=i%2===0; BURST.push({k:'heart',x:(left?rand(.02,.24):rand(.76,.98)),y:rand(.62,.85),vy:rand(.12,.34),r:rand(.016,.04),c:Math.floor(rand(0,3)),p:rand(0,6.28),age:-rand(0,.8),life:4.5}); } }
+function spawnRise(n,narrow){ for(let i=0;i<n;i++){ const left=Math.random()<.5, k=['star','heart','heart','bal','flower'][Math.floor(rand(0,5))], x=left?rand(.02,narrow?.16:.22):rand(narrow?.84:.78,.98);
+    BURST.push({k,x,y:rand(.62,.8),vy:rand(.1,.22),r:k==='heart'?rand(.016,.034):k==='star'?rand(.014,.028):rand(.036,.052),c:Math.floor(rand(0,6)),p:rand(0,6.28),age:0,life:rand(4.5,6)}); } }
+let RISE_T=0;
 function drawBurst(t,dt){ for(const b of BURST){ b.age+=dt; if(b.age<0) continue; b.y-=b.vy*dt; const x=(b.x+Math.sin(t*1.5+b.p)*.01)*W, y=b.y*H, r=b.r*H, a=clamp((b.life-b.age)/1)*clamp(b.age*4);
     ctx.save(); ctx.globalAlpha=a;
-    if(b.k==='heart'){ glowDot(x,y,r*2,'255,130,180',a*.3); ctx.globalAlpha=a; ctx.drawImage(HEARTS[b.c],x-r,y-r,r*2,r*2); }
+    if(b.k==='heart'){ glowDot(x,y,r*2,'255,130,180',a*.3); ctx.globalAlpha=a; ctx.drawImage(HEARTS[b.c%3],x-r,y-r,r*2,r*2); }
+    else if(b.k==='star'){ ctx.translate(x,y); ctx.rotate(t*.8+b.p); star4(0,0,r*1.5,b.c%2?'#ffb400':'#ffd76a',a); star4(0,0,r*.7,'#ffffff',a*.9); }
     else if(b.k==='flower'){ const R=r*1.5; ctx.translate(x,y); ctx.rotate(Math.sin(t*.8+b.p)*.3+b.p); ctx.drawImage(FLOWERS[b.c%5],-R,-R,R*2,R*2); }
     else { const bc=BALCOL[b.c]; ctx.strokeStyle='rgba(31,42,92,.4)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x,y+r*1.2); ctx.quadraticCurveTo(x+r*.3*Math.sin(t+b.p),y+r*2,x,y+r*2.9); ctx.stroke();
       const g=ctx.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r*1.25); g.addColorStop(0,'#fff'); g.addColorStop(.22,bc); g.addColorStop(1,bc==='#ffffff'?'#dfeaff':bc); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,r*.88,r*1.1,0,0,7); ctx.fill(); }
@@ -2765,8 +2769,8 @@ function drawStep(st,t,dt){
     // 명단은 가운데(화면의 19%~81%), 키워드·하트·QR은 양옆
     text(st.award,cx,H*.16,H*.068,AWC,{max:W*.6}); underline(H*.208,W*.26,SUN);
     if(st.kind==='award'){      // 한 명: 반은 위에 작게, 이름은 아주 크게
-      st.who.forEach((w,i)=>{ const k=w.lastIndexOf(' '), cls=k>0?w.slice(0,k):'', nm=k>0?w.slice(k+1):w; if(cls) text(cls,cx,H*.285,H*.066,AWC,{max:W*.6}); text(nm,cx,H*.43,H*.23,INK,{max:W*.6,sw:.09}); });
-      if(st.note) text(st.note,cx,H*.572,H*.05,AWC,{max:W*.6}); }
+      st.who.forEach((w,i)=>{ const k=w.lastIndexOf(' '), cls=k>0?w.slice(0,k):'', nm=k>0?w.slice(k+1):w; if(cls) text(cls,cx,H*.295,H*.062,AWC,{max:W*.6}); text(nm,cx,H*.42,H*.175,INK,{max:W*.6,sw:.1}); });
+      if(st.note) text(st.note,cx,H*.545,H*.05,AWC,{max:W*.6}); }
     else if(st.wide && st.rows.length<=3){      // 두세 줄: 상 이름 아래에 이름을 크게
       if(st.note) text(st.note,cx,H*.25,H*.034,AWC,{font:SANS,max:W*.6});
       const n=st.rows.length, top=H*(st.note?.325:.3), gap=(H*.6-top)/n;
@@ -2778,7 +2782,8 @@ function drawStep(st,t,dt){
       ctx.font=`${Math.round(fs)}px ${SERIF}`; const gapx=fs*.45, nwMax=W*.63-lw-gapx, nw=Math.min(nwMax,Math.max(...st.rows.map(r=>ctx.measureText(r[1]).width))); ctx.restore();
       const lx=cx-(lw+gapx+nw)/2, nx=lx+lw+gapx;
       st.rows.forEach((r,i)=>{ const y=y0+i*dy; if(r[0]) text(r[0],lx,y,fs*(st.wide?.88:.9),AWC,{align:'left',max:lw,sw:.12,shadow:false}); text(r[1],nx,y,fs,INK,{align:'left',max:nwMax,sw:.12,shadow:false}); }); }
-    stageGuard(); drawSideHearts(t,dt); drawBurst(t,dt); FW.draw(t,dt); return; }
+    stageGuard(); if(st.kind==='rows'){ RISE_T+=dt; if(RISE_T>.45 && BURST.length<70){ RISE_T=0; spawnRise(2,true); } }      // 전체 명단 화면: 별·하트·풍선이 계속 올라감
+    drawSideHearts(t,dt); drawBurst(t,dt); FW.draw(t,dt); return; }
   if(st.kind==='lyrics'){ bg('navy',t,dt); header(st); text(st.cap,cx,H*.175,H*.06,ACC);
     st.lyrics.forEach((l,i)=>text(l,cx,H*(.285+i*.092),H*.07,INK,{max:W*.62})); return; }
   if(st.kind==='song'){ nightStage(t,dt);
@@ -2894,7 +2899,7 @@ function lyrOpen(){ LYR.open=true; let d=document.getElementById('lyrbox');
   let cur0=''; try{ cur0=localStorage.getItem('grad85_song')||''; }catch(e){} if(!cur0 && LYR.src==='사이트 파일') cur0=LYR.file||''; document.getElementById('lyrta').value=cur0; d.style.display='flex'; document.getElementById('lyrta').focus(); }
 function lyrClose(){ LYR.open=false; const d=document.getElementById('lyrbox'); if(d) d.style.display='none'; }
 function go(i){ i=Math.max(0,Math.min(STEPS.length-1,i)); if(i===cur && started) return; const a=STEPS[cur], b=STEPS[i];
-  sndStop(); SND.err=""; endBig(); LYR.page=0; BURST.length=0;
+  sndStop(); SND.err=""; endBig(); LYR.page=0; BURST.length=0; if(STEPS[i]&&STEPS[i].kind==='rows') spawnRise(18,true);
   if(b.big && (b.kind==='diploma'||b.kind==='finale')) startBig(b.kind==='diploma'?'rose':'heart');
   enterFade = (a.kind===b.kind && a.sec===b.sec && (b.big||a.big||b.kind==='guest'||b.kind==='flag')) ? 0 : .7;
   cur=i; }
