@@ -2587,11 +2587,11 @@ const CONF2=[]; for(let i=0;i<70;i++) CONF2.push({x:Math.random(),y:Math.random(
 function softConfetti(t,dt,n=70){ for(let i=0;i<n;i++){ const b=CONF2[i]; b.y+=b.v*dt; if(b.y>.7){ b.y=-.03; b.x=Math.random(); } ctx.save(); ctx.translate((b.x+Math.sin(t+b.p)*.01)*W,b.y*H); ctx.rotate(t*b.sp+b.p); ctx.globalAlpha=.95*clamp((.7-b.y)*6); ctx.fillStyle=PASTEL[b.c%6]; const r=b.r*H; i%3?ctx.fillRect(-r,-r*.4,r*2,r*.8):(ctx.beginPath(),ctx.arc(0,0,r*.6,0,7),ctx.fill()); ctx.restore(); } }
 function bg(kind,t,dt){
   if(kind==='navy'){            // 의식 · 말씀: 맑은 하늘
-    grad([[0,'#8fd3ff'],[.45,'#d9f1ff'],[.75,'#fff8e6'],[1,'#ffe9c7']]); sunRays(t,'255,255,255',.22); clouds(t,dt); bunting(t); balloons(t,dt,14); }
+    grad([[0,'#8fd3ff'],[.45,'#d9f1ff'],[.75,'#fff8e6'],[1,'#ffe9c7']]); sunRays(t,'255,255,255',.22); clouds(t,dt); balloons(t,dt,14); }
   else if(kind==='award'){      // 상장 수여: 햇살 같은 노랑 + 금빛 반짝임
-    grad([[0,'#fff3b8'],[.4,'#fffbe8'],[.7,'#ffe6c4'],[1,'#ffd3b0']]); sunRays(t,'255,196,60',.2); sparkle(t,['#ffb400','#ff8a3d','#ffffff']); bunting(t); }
+    grad([[0,'#fff3b8'],[.4,'#fffbe8'],[.7,'#ffe6c4'],[1,'#ffd3b0']]); sunRays(t,'255,196,60',.2); sparkle(t,['#ffb400','#ff8a3d','#ffffff']); }
   else if(kind==='plum'){       // 졸업장 · 노래 · 피날레: 민트 하늘 + 풍선 + 색종이
-    grad([[0,'#9be7d8'],[.4,'#dcf7ee'],[.72,'#fff6dc'],[1,'#ffe0cf']]); sunRays(t,'255,255,255',.25); softConfetti(t,dt); bunting(t); balloons(t,dt,30); }
+    grad([[0,'#9be7d8'],[.4,'#dcf7ee'],[.72,'#fff6dc'],[1,'#ffe0cf']]); sunRays(t,'255,255,255',.25); softConfetti(t,dt); balloons(t,dt,30); }
   else if(kind==='dark'){ ctx.fillStyle='#03050d'; ctx.fillRect(0,0,W,H); }
 }
 function header(st){ if(!st.no) return; const s=`식순 ${st.no} / ${TOTAL_NO}`; ctx.save(); ctx.font=`bold ${Math.round(H*.026)}px ${SANS}`; const w=ctx.measureText(s).width+H*.04, x=W/2, y=H*.098;

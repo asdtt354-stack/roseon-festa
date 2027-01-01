@@ -130,7 +130,6 @@ function mySave(){ try{ localStorage.setItem('grad85_my',JSON.stringify(MY)); }c
 function drawMemo(m){ const c=document.createElement('canvas'); c.width=1080; c.height=1350; const g=c.getContext('2d'), F='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
   const bg=g.createLinearGradient(0,0,0,1350); bg.addColorStop(0,'#9be7d8'); bg.addColorStop(.4,'#dcf7ee'); bg.addColorStop(.75,'#fff6dc'); bg.addColorStop(1,'#ffe0cf'); g.fillStyle=bg; g.fillRect(0,0,1080,1350);
   const PA=['#f29aa3','#ffc98a','#c3aaf5','#a5d39c','#e3b94a','#9ccdf5'];
-  for(let i=0;i<27;i++){ g.fillStyle=PA[i%6]; g.beginPath(); g.moveTo(i*40,0); g.lineTo(i*40+40,0); g.lineTo(i*40+20,58); g.fill(); }
   [[90,300,0],[990,260,2],[70,820,1],[1010,760,4],[150,1180,5],[930,1150,3]].forEach(b=>{ g.strokeStyle='rgba(31,42,92,.35)'; g.lineWidth=2; g.beginPath(); g.moveTo(b[0],b[1]+62); g.lineTo(b[0]+6,b[1]+150); g.stroke(); const r=g.createRadialGradient(b[0]-16,b[1]-20,6,b[0],b[1],66); r.addColorStop(0,'#fff'); r.addColorStop(.25,PA[b[2]]); r.addColorStop(1,PA[b[2]]); g.fillStyle=r; g.beginPath(); g.ellipse(b[0],b[1],48,60,0,0,7); g.fill(); });
   const T=(s,y,size,col,w)=>{ g.font=(w||'900')+' '+size+'px '+F; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=size*.16; g.strokeStyle='#fff'; g.strokeText(s,540,y,900); g.fillStyle=col; g.fillText(s,540,y,900); };
   T('포항여자중학교',170,46,'#2f5fd0'); T('제85회 졸업식',265,104,'#1f2a5c'); T('2027. 1. 5.',350,40,'#2f5fd0','700'); T('졸업을 축하합니다',455,64,'#e06a00');
