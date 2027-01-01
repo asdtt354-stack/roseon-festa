@@ -2841,13 +2841,17 @@ const LYR = { pages:[], page:0, open:false };
 function split2(l){ if(l.length<=9||l.indexOf(' ')<0) return [l]; let best=-1; for(let i=0;i<l.length;i++) if(l[i]===' ' && (best<0||Math.abs(i-l.length/2)<Math.abs(best-l.length/2))) best=i; return [l.slice(0,best),l.slice(best+1)]; }
 function lyrParse(txt){ LYR.pages=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(split2); LYR.page=0; LYR.pt=0; }
 try{ lyrParse(localStorage.getItem('grad85_song')||''); }catch(e){}
+// 사이트에 올려 둔 가사 파일(grad-audio/song.txt)이 있으면 어느 컴퓨터에서나 그 가사를 씀 (이 컴퓨터에서 L로 넣은 가사가 있으면 그것이 먼저)
+LYR.src = LYR.pages.length ? '이 컴퓨터' : '';
+fetch('grad-audio/song.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(tx=>{ LYR.file=tx||''; if(!LYR.pages.length && tx && tx.trim() && tx.trim()[0]!=='<'){ lyrParse(tx); LYR.src='사이트 파일'; } }).catch(()=>{});
 function lyrOpen(){ LYR.open=true; let d=document.getElementById('lyrbox');
   if(!d){ d=document.createElement('div'); d.id='lyrbox'; d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,14,44,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;color:#fff';
-    d.innerHTML='<div style="font-size:20px;font-weight:bold;margin-bottom:8px">졸업의 노래 가사 넣기</div><div style="font-size:14px;opacity:.85;margin-bottom:10px;text-align:center">가사를 붙여 넣으세요. <b>한 줄이 한 화면</b>이 됩니다 (1절 16줄). 음원(Enter)을 틀면 박자에 맞춰 저절로 넘어가고, → 키로 직접 넘길 수도 있어요.<br>이 컴퓨터의 이 브라우저에만 저장됩니다.</div><textarea id="lyrta" style="width:60vw;height:55vh;font-size:16px;padding:10px;border-radius:8px"></textarea><div style="margin-top:10px"><button id="lyrsave" style="font-size:16px;padding:8px 22px;margin-right:8px">저장</button><button id="lyrcancel" style="font-size:16px;padding:8px 22px">취소</button></div>';
+    d.innerHTML='<div style="font-size:20px;font-weight:bold;margin-bottom:8px">졸업의 노래 가사 넣기</div><div style="font-size:14px;opacity:.85;margin-bottom:10px;text-align:center">가사를 붙여 넣으세요. <b>한 줄이 한 화면</b>이 됩니다 (1절 16줄). 음원(Enter)을 틀면 박자에 맞춰 저절로 넘어가고, → 키로 직접 넘길 수도 있어요.<br>이 컴퓨터의 이 브라우저에만 저장됩니다.</div><textarea id="lyrta" style="width:60vw;height:55vh;font-size:16px;padding:10px;border-radius:8px"></textarea><div style="margin-top:10px"><button id="lyrsave" style="font-size:16px;padding:8px 22px;margin-right:8px">저장</button><button id="lyrdown" style="font-size:16px;padding:8px 22px;margin-right:8px">song.txt로 내려받기</button><button id="lyrcancel" style="font-size:16px;padding:8px 22px">취소</button></div><div style="font-size:13px;opacity:.8;margin-top:10px;text-align:center">다른 컴퓨터에서도 나오게 하려면: 내려받은 <b>song.txt</b>를 깃허브 roseon-festa 저장소의 <b>grad-audio</b> 폴더에 올리세요.</div>';
     document.body.appendChild(d);
-    document.getElementById('lyrsave').onclick=()=>{ const v=document.getElementById('lyrta').value; try{ localStorage.setItem('grad85_song',v); }catch(e){} lyrParse(v); lyrClose(); };
+    document.getElementById('lyrsave').onclick=()=>{ const v=document.getElementById('lyrta').value; try{ localStorage.setItem('grad85_song',v); }catch(e){} lyrParse(v); LYR.src=v.trim()?'이 컴퓨터':''; if(!v.trim() && LYR.file && LYR.file.trim()[0]!=='<'){ lyrParse(LYR.file); LYR.src='사이트 파일'; } lyrClose(); };
+    document.getElementById('lyrdown').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([document.getElementById('lyrta').value],{type:'text/plain;charset=utf-8'})); a.download='song.txt'; a.click(); };
     document.getElementById('lyrcancel').onclick=lyrClose; }
-  let cur0=''; try{ cur0=localStorage.getItem('grad85_song')||''; }catch(e){} document.getElementById('lyrta').value=cur0; d.style.display='flex'; document.getElementById('lyrta').focus(); }
+  let cur0=''; try{ cur0=localStorage.getItem('grad85_song')||''; }catch(e){} if(!cur0 && LYR.src==='사이트 파일') cur0=LYR.file||''; document.getElementById('lyrta').value=cur0; d.style.display='flex'; document.getElementById('lyrta').focus(); }
 function lyrClose(){ LYR.open=false; const d=document.getElementById('lyrbox'); if(d) d.style.display='none'; }
 function go(i){ i=Math.max(0,Math.min(STEPS.length-1,i)); if(i===cur && started) return; const a=STEPS[cur], b=STEPS[i];
   sndStop(); SND.err=""; endBig(); LYR.page=0;
@@ -2882,7 +2886,7 @@ function drawHUD(){ hud.style.display=hudOn?'block':'none'; document.body.classL
   const s=STEPS[cur], n=STEPS[cur+1], au=s.audio;
   hud.innerHTML=`<b>${s.no?'식순 '+s.no+' · ':''}${s.sec}</b><br>${cur+1}/${STEPS.length} : ${s.label}`+
    (n?`<br><span style="color:#86efac">→ 다음: <b>${n.sec===s.sec?n.label:n.sec+' · '+n.label}</b></span>`:'<br><span style="color:#86efac">마지막 화면입니다</span>')+
-   (s.kind==='song'?`<div style="margin-top:6px;color:#86efac">가사 ${LYR.pages.length?LYR.pages.length+'줄 · 음원을 틀면 저절로 넘어감':'없음'} · <b>L</b> 가사 넣기</div>`+(LYR.pages.length&&LYR.pages.length!==CONFIG.songTimes.length?`<div style="color:#fca5a5">가사가 ${LYR.pages.length}줄이에요. 박자표는 ${CONFIG.songTimes.length}줄 기준 (줄 수를 맞춰 주세요)</div>`:''):'')+
+   (s.kind==='song'?`<div style="margin-top:6px;color:#86efac">가사 ${LYR.pages.length?LYR.pages.length+'줄('+LYR.src+') · 음원을 틀면 저절로 넘어감':'없음'} · <b>L</b> 가사 넣기</div>`+(LYR.pages.length&&LYR.pages.length!==CONFIG.songTimes.length?`<div style="color:#fca5a5">가사가 ${LYR.pages.length}줄이에요. 박자표는 ${CONFIG.songTimes.length}줄 기준 (줄 수를 맞춰 주세요)</div>`:''):'')+
    (au?`<div style="margin-top:6px;color:${SND.playing?'#fde047':'#93c5fd'}">♪ ${CONFIG.audioName[au]} — ${CONFIG.audio[au]?(SND.playing?'<b>재생 중</b> (Enter로 멈춤)':'<b>Enter</b>로 재생'):'음원 없음'}</div>`:'')+
    (SND.err?`<div class="warn">${SND.err}</div>`:'')+
    `<div style="margin-top:8px">소리 ${A.demo?'<span class="warn">연습 모드</span>':(A.ok?'마이크 연결됨':'<span class="warn">마이크 없음</span>')} · 감도 ${A.gain.toFixed(1)}</div>`+
