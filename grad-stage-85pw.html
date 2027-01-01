@@ -79,7 +79,7 @@
         <tr><th>식전 공연</th><td>대기 화면(<k>Q</k>로 QR 안내) → 오케스트라 → 유로비트 → 밴드. 휴대폰: <b>응원 한마디 + 하트</b></td></tr>
         <tr><th>국민의례</th><td>경례 → 애국가 → 묵념. 세 화면 모두 태극기만 가득. 단계마다 <k>Enter</k>로 음원 재생</td></tr>
         <tr><th>내빈 소개</th><td>사회자가 호명할 때마다 <k>→</k> (6분) → 내빈 모두</td></tr>
-        <tr><th>졸업장 수여</th><td>휴대폰: <b>축하 한마디 + 학사모 던지기</b>. 학사모가 모일수록 「졸업생 245명」 글자가 조각조각 채워짐. 끝나면 <k>→</k> 큰 학사모</td></tr>
+        <tr><th>졸업장 수여</th><td>휴대폰: <b>축하 한마디 + 학사모 던지기</b>. 학사모가 모일수록 「졸업생 245명」 글자에 색 조각이 채워지고, 다 차면 무지갯빛이 됨. 끝나면 <k>→</k> 큰 학사모</td></tr>
         <tr><th>상장 수여</th><td>수상자가 상을 받으면 <k>Enter</k> → 하트와 풍선이 날아오름 (화면마다). 명단은 가운데, <k>Q</k>로 양쪽 QR. 휴대폰: <b>축하 한마디 + 하트</b> (양옆에서 올라감)</td></tr>
         <tr><th>교가 · 졸업의 노래</th><td><k>Enter</k>로 음원 재생. 졸업의 노래는 밤하늘 조명 화면. 가사는 그 화면에서 <k>L</k>로 미리 붙여 넣어 두면, <k>Enter</k>로 음원을 틀 때 박자에 맞춰 저절로 넘어감. 휴대폰: <b>지금 마음 고르기</b> (고른 비율대로 배경 색이 물듦)</td></tr>
         <tr><th>피날레</th><td>폐식사 뒤 <k>→</k>. 휴대폰: <b>축하 한마디 + 하트</b>. <k>→</k> 큰 하트 → <k>→</k> 마침 화면(휴대폰에 <b>기념 그림</b>이 뜸)</td></tr>
@@ -2775,7 +2775,7 @@ function drawStep(st,t,dt){
   if(st.kind==='diploma'){ bg('plum',t,dt); header(st); pruneCaps(); drawItems('rose',t,dt);
     if(st.big){ drawBig('rose',t,dt); text("졸업을 축하합니다",cx,H*.14,H*.09,INK,{max:W*.6}); }
     else { text("졸업장 수여",cx,H*.185,H*.07,'#0fa58b',{}); const [mn,mN,md]=drawMosaic(`졸업생 ${CONFIG.grads}명`,cx,H*.35,H*.17,W*.48,t,dt,false); text("대표 3학년 1반 정인서",cx,H*.495,H*.05,SUBC,{max:W*.48});
-      text(md?"모두의 학사모로 완성했어요!":`학사모 조각 ${mn} / ${mN}`,cx,H*.56,H*.03,md?'#e06a00':SUBC,{font:SANS,sw:.2,shadow:false}); }
+      if(md) text("모두의 학사모로 완성했어요!",cx,H*.56,H*.034,AWC,{font:SANS,sw:.2,shadow:false}); }
     stageGuard(); if(!st.big) FW.draw(t,dt); return; }
   if(st.kind==='finale'){ bg('plum',t,dt); drawItems('heart',t,dt);
     if(st.big){ const a2=drawBig('heart',t,dt); confetti(t,dt,FX.bigT>3); text("졸업을 축하합니다",cx,H*.14,H*.09,INK,{max:W*.6});
@@ -2850,9 +2850,10 @@ function mosBuild(str,size,maxW){ const ready=!document.fonts||document.fonts.ch
   for(let y=st/2;y<c.height;y+=st) for(let x=st/2;x<c.width;x+=st){ if(d[((y|0)*c.width+(x|0))*4+3]>110) MOS.pts.push([x-c.width/2,y-c.height/2,Math.random()]); }
   MOS.pts.sort((a,b)=>a[2]-b[2]); }
 function drawMosaic(str,cx,cy,size,maxW,t,dt,full){ mosBuild(str,size,maxW); const N=MOS.pts.length, target=full?N:Math.min(N,Math.floor(ST.caps/(CONFIG.capsPerPiece||5))); MOS.show+=(target-MOS.show)*Math.min(1,dt*3); if(Math.abs(target-MOS.show)<.5) MOS.show=target;
-  text(str,cx,cy,MOS.size,'rgba(31,42,92,.10)',{sw:.11,shadow:false});
-  const n=Math.round(MOS.show), r=MOS.g*.62, done=n>=N;
-  if(done){ text(str,cx,cy,MOS.size,INK,{}); for(let i=0;i<10;i++){ const p=MOS.pts[(i*37)%N], tw=.5+.5*Math.sin(t*3+i*1.3); star4(cx+p[0],cy+p[1]-MOS.size*.1,MOS.size*.12*tw,i%2?'#ffb400':'#ffffff',tw); } }
+  // 글자는 처음부터 또렷한 남색. 학사모가 모일수록 색 조각이 글자를 채우고, 다 차면 무지갯빛 글자가 됨
+  const n=Math.round(MOS.show), r=MOS.g*.5, done=n>=N;
+  if(!done) text(str,cx,cy,MOS.size,INK,{});
+  if(done){ const hw=MOS.size*str.length*.45, gr=ctx.createLinearGradient(cx-hw,0,cx+hw,0); MOSCOL.forEach((c,i)=>gr.addColorStop(i/(MOSCOL.length-1),c)); text(str,cx,cy,MOS.size,gr,{}); for(let i=0;i<10;i++){ const p=MOS.pts[(i*37)%N], tw=.5+.5*Math.sin(t*3+i*1.3); star4(cx+p[0],cy+p[1]-MOS.size*.1,MOS.size*.12*tw,i%2?'#ffb400':'#ffffff',tw); } }
   else for(let i=0;i<n;i++){ const p=MOS.pts[i]; ctx.fillStyle=MOSCOL[i%6]; ctx.beginPath(); ctx.arc(cx+p[0],cy+p[1],r*(i>n-12?1.5:1),0,7); ctx.fill(); }
   return [n,N,done]; }
 
