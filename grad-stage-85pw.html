@@ -2714,7 +2714,9 @@ function drawStep(st,t,dt){
     return; }
   // 국기에 대한 경례 · 애국가 제창 · 묵념: 장식·글자 없이 화면 가득 태극기만
   if(st.kind==='flag' || st.kind==='silence'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); const im=IMG.flag;
-    if(im&&im.naturalWidth){ const k=Math.min(W/im.naturalWidth,H/im.naturalHeight), fw=im.naturalWidth*k, fh=im.naturalHeight*k; ctx.drawImage(im,(W-fw)/2,(H-fh)/2,fw,fh); }
+    const ly=st.kind==='flag' && st.lyrics;      // 애국가: 태극기를 위로 올리고 그 아래에 1절 가사
+    if(im&&im.naturalWidth){ const k=ly?H*.46/im.naturalHeight:Math.min(W/im.naturalWidth,H/im.naturalHeight), fw=im.naturalWidth*k, fh=im.naturalHeight*k; ctx.drawImage(im,(W-fw)/2,ly?H*.015:(H-fh)/2,fw,fh); }
+    if(ly) st.lyrics.forEach((l,i)=>text(l,W/2,H*(.535+i*.072),H*.056,'#1c2f86',{stroke:null,shadow:false,max:W*.9}));
     return; }
   if(st.kind==='guest'){ bg('navy',t,dt); header(st); const g=GUESTS[st.i];
     text("내빈 소개",cx,H*.175,H*.05,ACC); text(g[1],cx,H*.34,H*.2,INK,{}); text(g[0],cx,H*.5,H*.07,SUBC);
